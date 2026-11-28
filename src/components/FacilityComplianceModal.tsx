@@ -188,14 +188,14 @@ export default function FacilityComplianceModal({
             </div>
 
             {/* On-Time (<= 10:00 AM) */}
-            <div className="p-3.5 bg-indigo-50/70 border border-indigo-200 rounded-2xl">
-              <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 block mb-1">
+            <div className="p-3.5 bg-sky-50/70 border border-sky-200 rounded-2xl">
+              <span className="text-[10px] font-black uppercase tracking-wider text-sky-800 block mb-1">
                 {i18n.language === "bn" ? "সময়মতো (≤১০:০০)" : "On-Time (≤10:00 AM)"}
               </span>
-              <span className="text-2xl font-black text-indigo-700 font-mono">
+              <span className="text-2xl font-black text-sky-800 font-mono">
                 {toBnNum(metrics.onTimeCount)}
               </span>
-              <span className="text-[10px] text-indigo-600 block mt-0.5">
+              <span className="text-[10px] text-sky-700 block mt-0.5">
                 {i18n.language === "bn" ? `মোটের ${toBnNum(metrics.onTimeRate)}%` : `${metrics.onTimeRate}% of total`}
               </span>
             </div>

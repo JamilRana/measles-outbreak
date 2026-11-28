@@ -47,8 +47,8 @@ export default function SimpleHeader({ settings, deadlineInfo, windowStatus, sel
       return {
         label: 'Standard window closed',
         message: `Daily submission ended at ${String(settings.cutoffHour).padStart(2, '0')}:${String(settings.cutoffMinute).padStart(2, '0')}`,
-        color: 'bg-[#FFF9E6] text-[#856404]',
-        dot: 'bg-[#FFC107]',
+        color: 'bg-[#FFF9E6] text-[#6b4f00]',
+        dot: 'bg-[#b45309]',
         icon: AlertTriangle
       };
     }
@@ -76,7 +76,7 @@ export default function SimpleHeader({ settings, deadlineInfo, windowStatus, sel
             <h1 className="text-base font-black text-slate-800 leading-tight uppercase tracking-tight">
               Management Information System <span className="text-indigo-600 font-extrabold">(MIS)</span>
             </h1>
-            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">National Surveillance Network · DGHS Bangladesh</p>
+            <p className="text-xs text-slate-600 font-bold uppercase tracking-wide">National Surveillance Network · DGHS Bangladesh</p>
           </div>
         </div>
 
@@ -85,7 +85,7 @@ export default function SimpleHeader({ settings, deadlineInfo, windowStatus, sel
             <p className="text-sm font-black text-slate-800 tabular-nums">
               {mounted ? time.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }) : '--:--:-- --'}
             </p>
-            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+            <p className="text-xs text-slate-600 font-bold uppercase tracking-wide">
               {mounted ? time.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '--- --, ----'}
             </p>
           </div>
@@ -104,17 +104,17 @@ export default function SimpleHeader({ settings, deadlineInfo, windowStatus, sel
         <div className={`${status.color} border-t border-slate-100`}>
           <div className="max-w-7xl mx-auto px-6 h-10 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className={`w-2 h-2 rounded-full ${status.dot} animate-pulse`} />
+              <div className={`w-2 h-2 rounded-full ${status.dot}`} />
               <div className="flex items-baseline gap-2">
-                <span className="text-[11px] font-black uppercase tracking-tight">{status.label}</span>
-                <span className="text-[11px] font-medium opacity-80">{status.message}</span>
+                <span className="text-xs font-black uppercase tracking-tight">{status.label}</span>
+                <span className="text-xs font-medium">{status.message}</span>
               </div>
             </div>
 
-            <div className="flex items-center gap-4 text-[11px] font-black uppercase tracking-tighter">
+            <div className="flex items-center gap-4 text-xs font-black uppercase tracking-tighter">
               {!deadlineInfo.isPastCutoff && (
                  <div className="flex items-center gap-2">
-                   <span className="opacity-60">Closes in</span>
+                   <span>Closes in</span>
                    <Countdown targetHour={settings.cutoffHour} targetMinute={settings.cutoffMinute} />
                  </div>
               )}

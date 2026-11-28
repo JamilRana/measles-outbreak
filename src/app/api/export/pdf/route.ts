@@ -3,11 +3,28 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { generateGovtPDFBuffer } from "@/lib/pdf-report-generator";
 import { getBdDateString } from "@/lib/timezone";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
+    const clientIp = getClientIp(req);
+    const rl = await rateLimit(`pdf-export:${clientIp}`, { limit: 15, window: 60 });
+    if (!rl.success) {
+      return NextResponse.json(
+        { error: "Too many PDF export requests. Please try again in a minute." },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json();
-    const { outbreakId, date, division, district } = body;
+    const outbreakId = typeof body?.outbreakId === "string" ? body.outbreakId.trim() : "";
+    const date = typeof body?.date === "string" ? body.date.trim() : undefined;
+    const division = typeof body?.division === "string" ? body.division.trim() : undefined;
+    const district = typeof body?.district === "string" ? body.district.trim() : undefined;
+
+    if (!outbreakId) {
+      return NextResponse.json({ error: "Outbreak ID is required" }, { status: 400 });
+    }
 
     const filterDate = date || getBdDateString();
 

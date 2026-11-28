@@ -25,7 +25,7 @@ export default function Footer() {
               />
             </div>
 
-            <span className="text-[11px] text-slate-400 font-medium text-center max-w-[120px] leading-tight">
+            <span className="text-xs text-slate-200 font-medium text-center max-w-[140px] leading-tight">
               {t('footer.misDghs')}
             </span>
           </div>
@@ -41,7 +41,7 @@ export default function Footer() {
               />
             </div>
 
-            <span className="text-[11px] text-slate-400 font-medium text-center max-w-[150px] leading-tight">
+            <span className="text-xs text-slate-200 font-medium text-center max-w-[160px] leading-tight">
               {t('footer.dghs')}
             </span>
           </div>
@@ -58,7 +58,7 @@ export default function Footer() {
               />
             </div>
 
-            <span className="text-[11px] text-slate-400 font-medium text-center max-w-[150px] leading-tight">
+            <span className="text-xs text-slate-200 font-medium text-center max-w-[160px] leading-tight">
               {t('footer.mohfw')}
             </span>
           </div>
@@ -69,11 +69,11 @@ export default function Footer() {
 
         {/* Copyright */}
         <div className="text-center">
-          <p className="text-slate-500 text-[11px] font-medium">
+          <p className="text-slate-200 text-xs font-medium">
             {t('footer.govBd')}
           </p>
 
-          <p className="text-slate-600 text-[10px] mt-0.5">
+          <p className="text-slate-300 text-xs mt-1">
             {t('footer.copyright', { year })}
           </p>
         </div>

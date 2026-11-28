@@ -225,6 +225,205 @@ function OptionsEditor({ value, onChange }: { value: string; onChange: (v: strin
 
 // ─── Validation rule editor ───────────────────────────────────────────────────
 
+function ValidationRuleCard({
+  rule,
+  meta,
+  allFields,
+  onUpdate,
+  onRemove,
+}: {
+  rule: ValidationRule;
+  meta?: RuleMeta;
+  allFields: FormField[];
+  onUpdate: (patch: Partial<ValidationRule>) => void;
+  onRemove: () => void;
+}) {
+  return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      className="border border-slate-200 rounded-2xl p-4 bg-slate-50/50 hover:bg-white hover:shadow-md hover:border-indigo-100 transition-all"
+    >
+      <div className="flex items-start justify-between gap-3 mb-4">
+        <div className="bg-indigo-600 text-white p-2 rounded-xl shadow-sm">
+          <Zap className="w-4 h-4" />
+        </div>
+        <div className="flex-1">
+          <p className="text-sm font-bold text-slate-800 tracking-tight">{meta?.label ?? rule.type}</p>
+          <p className="text-[11px] text-slate-500 font-medium">{meta?.description}</p>
+        </div>
+        <button onClick={onRemove} className="p-2 text-slate-300 hover:text-rose-500 transition-colors">
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      <div className="space-y-4 pt-4 border-t border-slate-100">
+        {meta?.hasValue && (
+          <div>
+            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">
+              {meta.valueLabel ?? "Constraint Value"}
+            </label>
+            <input
+              type={meta.valueType === "number" ? "number" : "text"}
+              value={rule.value === undefined ? "" : String(rule.value)}
+              onChange={e => {
+                const val = e.target.value;
+                onUpdate({
+                  value:
+                    val === ""
+                      ? undefined
+                      : meta.valueType === "number"
+                      ? isNaN(parseFloat(val))
+                        ? undefined
+                        : parseFloat(val)
+                      : val,
+                });
+              }}
+              className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 focus:outline-none focus:ring-4 focus:ring-indigo-50"
+              placeholder={meta.valueType === "regex" ? "e.g. ^[0-9]{11}$" : "0"}
+            />
+          </div>
+        )}
+
+        {meta?.hasCompareToField && (
+          <div>
+            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">
+              Relational Anchor
+            </label>
+            <select
+              value={rule.compareToField ?? ""}
+              onChange={e => onUpdate({ compareToField: e.target.value })}
+              className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 focus:outline-none focus:ring-4 focus:ring-indigo-50 bg-white"
+            >
+              <option value="">— select anchor field —</option>
+              {allFields.map(f => (
+                <option key={f.fieldKey} value={f.fieldKey}>
+                  {f.label || f.fieldKey} ({f.fieldKey})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {meta?.hasCompareValue && (
+          <div>
+            <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">
+              Trigger Condition
+            </label>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-slate-400 uppercase">When Value =</span>
+              <input
+                value={rule.compareValue ?? ""}
+                onChange={e => onUpdate({ compareValue: e.target.value })}
+                className="flex-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 focus:outline-none focus:ring-4 focus:ring-indigo-50"
+                placeholder="target value"
+              />
+            </div>
+          </div>
+        )}
+
+        <div>
+          <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">
+            UX Feedback <span className="font-medium opacity-50">(Custom Message)</span>
+          </label>
+          <input
+            value={rule.message ?? ""}
+            onChange={e => onUpdate({ message: e.target.value || undefined })}
+            className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 focus:outline-none focus:ring-4 focus:ring-indigo-50"
+            placeholder="Default system message will be used if blank"
+          />
+        </div>
+
+        <div className="flex items-center justify-between pt-2">
+          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Enforcement</label>
+          <div className="flex gap-2">
+            {(["error", "warning"] as const).map(s => (
+              <button
+                key={s}
+                onClick={() => onUpdate({ severity: s })}
+                className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all flex items-center gap-1.5 ${
+                  rule.severity === s || (!rule.severity && s === "error")
+                    ? s === "error"
+                      ? "bg-rose-600 border-rose-600 text-white shadow-md shadow-rose-200"
+                      : "bg-amber-400 border-amber-400 text-white shadow-md shadow-amber-100"
+                    : "border-slate-200 text-slate-400 hover:bg-white"
+                }`}
+              >
+                {s === "error" ? <AlertCircle className="w-3 h-3" /> : <AlertTriangle className="w-3 h-3" />}
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+function RuleCatalogPicker({
+  available,
+  selectedType,
+  onSelect,
+  onAdd,
+  onClose,
+}: {
+  available: RuleMeta[];
+  selectedType: string;
+  onSelect: (type: string) => void;
+  onAdd: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 10 }}
+      className="border-2 border-indigo-200 rounded-[2rem] p-6 bg-white shadow-2xl space-y-4"
+    >
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-black text-indigo-900 uppercase tracking-widest">Rule Catalog</p>
+        <button onClick={onClose} className="p-1.5 text-slate-300 hover:text-slate-500">
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+      <div className="grid grid-cols-1 gap-2 max-h-[320px] overflow-y-auto pr-2 custom-scrollbar">
+        {available.map(m => (
+          <button
+            key={m.type}
+            onClick={() => onSelect(m.type)}
+            className={`w-full flex items-start gap-4 px-4 py-3 rounded-2xl text-left transition-all border-2 ${
+              selectedType === m.type
+                ? "border-indigo-600 bg-indigo-50"
+                : "border-slate-100 hover:border-indigo-200 hover:bg-slate-50"
+            }`}
+          >
+            <div
+              className={`p-2 rounded-xl flex-shrink-0 ${
+                selectedType === m.type ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-400"
+              }`}
+            >
+              {selectedType === m.type ? <Check className="w-4 h-4" /> : <Zap className="w-4 h-4" />}
+            </div>
+            <div>
+              <p className="text-sm font-black text-slate-800 tracking-tight">{m.label}</p>
+              <p className="text-[10px] font-medium text-slate-500 line-clamp-2">{m.description}</p>
+            </div>
+          </button>
+        ))}
+      </div>
+      <button
+        onClick={onAdd}
+        disabled={!selectedType}
+        className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-600/20 disabled:opacity-40 hover:bg-indigo-700 transition-all active:scale-[0.98]"
+      >
+        Assemble Component
+      </button>
+    </motion.div>
+  );
+}
+
 function ValidationEditor({
   rules, fieldType, allFields, onChange,
 }: {
@@ -238,8 +437,7 @@ function ValidationEditor({
   const [newType, setNewType] = useState<string>("");
 
   const update = (idx: number, patch: Partial<ValidationRule>) => {
-    const next = rules.map((r, i) => i === idx ? { ...r, ...patch } : r);
-    onChange(next);
+    onChange(rules.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
   };
   const remove = (idx: number) => onChange(rules.filter((_, i) => i !== idx));
 
@@ -249,8 +447,6 @@ function ValidationEditor({
     setAdding(false);
     setNewType("");
   };
-
-  const meta = (type: string): RuleMeta | undefined => RULE_META.find(m => m.type === type);
 
   return (
     <div className="space-y-4">
@@ -273,153 +469,27 @@ function ValidationEditor({
             </motion.div>
           )}
 
-          {rules.map((rule, idx) => {
-            const m = meta(rule.type);
-            return (
-              <motion.div 
-                layout
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                key={idx} 
-                className="border border-slate-200 rounded-2xl p-4 bg-slate-50/50 hover:bg-white hover:shadow-md hover:border-indigo-100 transition-all"
-              >
-                <div className="flex items-start justify-between gap-3 mb-4">
-                  <div className="bg-indigo-600 text-white p-2 rounded-xl shadow-sm">
-                    <Zap className="w-4 h-4" />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm font-bold text-slate-800 tracking-tight">{m?.label ?? rule.type}</p>
-                    <p className="text-[11px] text-slate-500 font-medium">{m?.description}</p>
-                  </div>
-                  <button onClick={() => remove(idx)} className="p-2 text-slate-300 hover:text-rose-500 transition-colors"><X className="w-5 h-5" /></button>
-                </div>
-
-                <div className="space-y-4 pt-4 border-t border-slate-100">
-                  {/* Value input */}
-                  {m?.hasValue && (
-                    <div>
-                      <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">{m.valueLabel ?? "Constraint Value"}</label>
-                      <input
-                        type={m.valueType === "number" ? "number" : "text"}
-                        value={rule.value === undefined ? "" : String(rule.value)}
-                        onChange={e => {
-                          const val = e.target.value;
-                          update(idx, { value: val === "" ? undefined : (m.valueType === "number" ? (isNaN(parseFloat(val)) ? undefined : parseFloat(val)) : val) });
-                        }}
-                        className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 focus:outline-none focus:ring-4 focus:ring-indigo-50"
-                        placeholder={m.valueType === "regex" ? "e.g. ^[0-9]{11}$" : "0"}
-                      />
-                    </div>
-                  )}
-
-                  {/* Compare-to field */}
-                  {m?.hasCompareToField && (
-                    <div>
-                      <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Relational Anchor</label>
-                      <select
-                        value={rule.compareToField ?? ""}
-                        onChange={e => update(idx, { compareToField: e.target.value })}
-                        className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 focus:outline-none focus:ring-4 focus:ring-indigo-50 bg-white"
-                      >
-                        <option value="">— select anchor field —</option>
-                        {allFields.map(f => (
-                          <option key={f.fieldKey} value={f.fieldKey}>{f.label || f.fieldKey} ({f.fieldKey})</option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-
-                  {/* Compare value (for requiredIf) */}
-                  {m?.hasCompareValue && (
-                    <div>
-                      <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Trigger Condition</label>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-400 uppercase">When Value =</span>
-                        <input
-                          value={rule.compareValue ?? ""}
-                          onChange={e => update(idx, { compareValue: e.target.value })}
-                          className="flex-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-700 focus:outline-none focus:ring-4 focus:ring-indigo-50"
-                          placeholder="target value"
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Custom message */}
-                  <div>
-                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">UX Feedback <span className="font-medium opacity-50">(Custom Message)</span></label>
-                    <input
-                      value={rule.message ?? ""}
-                      onChange={e => update(idx, { message: e.target.value || undefined })}
-                      className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 focus:outline-none focus:ring-4 focus:ring-indigo-50"
-                      placeholder="Default system message will be used if blank"
-                    />
-                  </div>
-
-                  {/* Severity */}
-                  <div className="flex items-center justify-between pt-2">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Enforcement</label>
-                    <div className="flex gap-2">
-                      {(["error", "warning"] as const).map(s => (
-                        <button
-                          key={s}
-                          onClick={() => update(idx, { severity: s })}
-                          className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all flex items-center gap-1.5 ${
-                            rule.severity === s || (!rule.severity && s === "error")
-                              ? s === "error"
-                                ? "bg-rose-600 border-rose-600 text-white shadow-md shadow-rose-200"
-                                : "bg-amber-400 border-amber-400 text-white shadow-md shadow-amber-100"
-                              : "border-slate-200 text-slate-400 hover:bg-white"
-                          }`}
-                        >
-                          {s === "error" ? <AlertCircle className="w-3 h-3" /> : <AlertTriangle className="w-3 h-3" />}
-                          {s}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
+          {rules.map((rule, idx) => (
+            <ValidationRuleCard
+              key={idx}
+              rule={rule}
+              meta={RULE_META.find(m => m.type === rule.type)}
+              allFields={allFields}
+              onUpdate={patch => update(idx, patch)}
+              onRemove={() => remove(idx)}
+            />
+          ))}
         </AnimatePresence>
 
-        {/* Add rule picker */}
         <AnimatePresence>
           {adding && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} className="border-2 border-indigo-200 rounded-[2rem] p-6 bg-white shadow-2xl space-y-4">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-black text-indigo-900 uppercase tracking-widest">Rule Catalog</p>
-                <button onClick={() => setAdding(false)} className="p-1.5 text-slate-300 hover:text-slate-500"><X className="w-5 h-5" /></button>
-              </div>
-              <div className="grid grid-cols-1 gap-2 max-h-[320px] overflow-y-auto pr-2 custom-scrollbar">
-                {available.map(m => (
-                  <button
-                    key={m.type}
-                    onClick={() => setNewType(m.type)}
-                    className={`w-full flex items-start gap-4 px-4 py-3 rounded-2xl text-left transition-all border-2 ${
-                      newType === m.type ? "border-indigo-600 bg-indigo-50" : "border-slate-100 hover:border-indigo-200 hover:bg-slate-50"
-                    }`}
-                  >
-                    <div className={`p-2 rounded-xl flex-shrink-0 ${newType === m.type ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-400"}`}>
-                      {newType === m.type ? <Check className="w-4 h-4" /> : <Zap className="w-4 h-4" />}
-                    </div>
-                    <div>
-                      <p className="text-sm font-black text-slate-800 tracking-tight">{m.label}</p>
-                      <p className="text-[10px] font-medium text-slate-500 line-clamp-2">{m.description}</p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-              <button 
-                onClick={addRule} 
-                disabled={!newType} 
-                className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-600/20 disabled:opacity-40 hover:bg-indigo-700 transition-all active:scale-[0.98]"
-              >
-                Assemble Component
-              </button>
-            </motion.div>
+            <RuleCatalogPicker
+              available={available}
+              selectedType={newType}
+              onSelect={setNewType}
+              onAdd={addRule}
+              onClose={() => setAdding(false)}
+            />
           )}
         </AnimatePresence>
       </div>
@@ -429,33 +499,38 @@ function ValidationEditor({
 
 // ─── Edit panel ───────────────────────────────────────────────────────────────
 
-function EditPanel({ field, onChange, onSave, onDelete, onDuplicate, saving, allFields }: {
-  field: FormField; allFields: FormField[];
+function FieldConfigForm({
+  field,
+  onChange,
+}: {
+  field: FormField;
   onChange: (u: Partial<FormField>) => void;
-  onSave: () => void; onDelete: () => void; onDuplicate: () => void;
-  saving: boolean;
 }) {
-  type Tab = "edit" | "validate" | "preview";
-  const [tab, setTab] = useState<Tab>("edit");
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const inp = (label: string, key: keyof FormField, type = "text", ph = "", mono = false) => (
     <div className="space-y-1.5">
       <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest">{label}</label>
-      <input type={type} value={String(field[key] ?? "")}
-        onChange={e => { 
-          const v = e.target.value; 
-          const u: Partial<FormField> = { [key]: v }; 
-          if (key === "label" && field._isNew) u.fieldKey = autoKey(v); 
-          onChange(u); 
+      <input
+        type={type}
+        value={String(field[key] ?? "")}
+        onChange={e => {
+          const v = e.target.value;
+          const u: Partial<FormField> = { [key]: v };
+          if (key === "label" && field._isNew) u.fieldKey = autoKey(v);
+          onChange(u);
         }}
         placeholder={ph}
-        className={`w-full border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-4 focus:ring-indigo-50 focus:border-indigo-400 transition-all ${mono ? "font-mono text-indigo-600" : ""}`} />
+        className={`w-full border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 placeholder:text-slate-300 focus:outline-none focus:ring-4 focus:ring-indigo-50 focus:border-indigo-400 transition-all ${mono ? "font-mono text-indigo-600" : ""}`}
+      />
     </div>
   );
 
   const tog = (label: string, sub: string, key: "isRequired" | "isCoreField") => (
-    <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-200 cursor-pointer hover:bg-white hover:shadow-md transition-all group" onClick={() => onChange({ [key]: !field[key] })}>
+    <div
+      className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-200 cursor-pointer hover:bg-white hover:shadow-md transition-all group"
+      onClick={() => onChange({ [key]: !field[key] })}
+    >
       <div>
         <p className="text-sm font-bold text-slate-800 tracking-tight">{label}</p>
         <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">{sub}</p>
@@ -466,11 +541,115 @@ function EditPanel({ field, onChange, onSave, onDelete, onDuplicate, saving, all
     </div>
   );
 
+  return (
+    <motion.div key="edit" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-6">
+      {inp("Label (Interface)", "label", "text", "e.g. Suspected cases (24h)")}
+      {inp("Label (Localized/BN)", "labelBn", "text", "বাংলা লেবেল")}
+
+      <div>
+        <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Machine Key (API)</label>
+        <div className="relative">
+          <input
+            value={field.fieldKey}
+            onChange={e => onChange({ fieldKey: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "_") })}
+            placeholder="e.g. suspected_24h"
+            className="w-full border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm font-mono font-bold text-indigo-600 bg-slate-50/50 focus:outline-none focus:ring-4 focus:ring-indigo-50 focus:border-indigo-400"
+          />
+          <div className="absolute left-3.5 top-3.5 text-slate-300"><Hash className="w-4 h-4" /></div>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Data Structure</label>
+        <div className="grid grid-cols-1 gap-2">
+          {FIELD_TYPES.map(ft => (
+            <button
+              key={ft.value}
+              onClick={() => onChange({ fieldType: ft.value })}
+              className={`flex items-center gap-4 px-4 py-3 rounded-2xl border-2 text-left transition-all ${
+                field.fieldType === ft.value
+                  ? "border-indigo-600 bg-indigo-50/50 shadow-sm"
+                  : "border-slate-100 text-slate-500 hover:border-slate-200 hover:bg-slate-50"
+              }`}
+            >
+              <div className={`p-2 rounded-xl scale-90 ${field.fieldType === ft.value ? "bg-indigo-600 text-white shadow-md shadow-indigo-100" : "bg-slate-100 text-slate-400"}`}>
+                <ft.icon className="w-4 h-4" />
+              </div>
+              <div className="flex-1">
+                <p className={`text-sm font-black tracking-tight ${field.fieldType === ft.value ? "text-slate-900" : "text-slate-600"}`}>{ft.label}</p>
+                <p className="text-[10px] font-medium opacity-60 leading-tight">{ft.desc}</p>
+              </div>
+              {field.fieldType === ft.value && <div className="w-5 h-5 bg-indigo-600 rounded-full flex items-center justify-center text-white"><Check className="w-3 h-3" /></div>}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {field.fieldType === "SELECT" && <OptionsEditor value={field.options} onChange={v => onChange({ options: v })} />}
+
+      <div className="space-y-3">
+        <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest">UI Section Group</label>
+        <div className="grid grid-cols-1 gap-2">
+          {SECTIONS.map(s => (
+            <button
+              key={s.key}
+              onClick={() => onChange({ section: s.key })}
+              className={`flex items-center gap-3 px-4 py-2.5 rounded-xl border-2 text-left text-[11px] font-black uppercase tracking-widest transition-all ${
+                field.section === s.key
+                  ? "border-indigo-600 bg-indigo-50/50 text-indigo-700 shadow-sm"
+                  : "border-slate-100 text-slate-400 hover:bg-slate-50"
+              }`}
+            >
+              <div className={`w-2 h-2 rounded-full ${s.accent} ${field.section !== s.key && "opacity-40 grayscale"}`} />
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {tog("Strictly Required", "BLOCK SUBMISSION IF EMPTY", "isRequired")}
+      {tog("Global Core KPI", "SHOW ON MAIN STATUS BOARD", "isCoreField")}
+
+      <button onClick={() => setShowAdvanced(!showAdvanced)} className="flex items-center gap-2 text-[10px] font-black text-slate-400 hover:text-indigo-600 uppercase tracking-widest pt-2">
+        {showAdvanced ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />} Configuration Lifecycle
+      </button>
+
+      <AnimatePresence>
+        {showAdvanced && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="space-y-4 pt-2 border-t border-slate-100 overflow-hidden">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Activation Date</label>
+                <input type="date" value={field.activeFrom} onChange={e => onChange({ activeFrom: e.target.value })} className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-700 focus:ring-4 focus:ring-indigo-50 shadow-inner" />
+              </div>
+              <div className="space-y-1.5">
+                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Sunset Date</label>
+                <input type="date" value={field.activeTo} onChange={e => onChange({ activeTo: e.target.value })} className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-700 focus:ring-4 focus:ring-indigo-50 shadow-inner" />
+              </div>
+            </div>
+            <div className="flex items-start gap-3 p-4 bg-indigo-50/50 border-2 border-dashed border-indigo-100 rounded-2xl">
+              <Info className="w-5 h-5 text-indigo-400 flex-shrink-0 mt-0.5" />
+              <p className="text-[10px] font-bold text-indigo-700 leading-relaxed uppercase tracking-wide">Fields remain active globally unless constraints are defined here. Use for time-limited surveillance.</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+function EditPanel({ field, onChange, onSave, saving, allFields }: {
+  field: FormField; allFields: FormField[];
+  onChange: (u: Partial<FormField>) => void;
+  onSave: () => void; onDelete: () => void; onDuplicate: () => void;
+  saving: boolean;
+}) {
+  type Tab = "edit" | "validate" | "preview";
+  const [tab, setTab] = useState<Tab>("edit");
   const ruleCount = field.validationRules?.length ?? 0;
 
   return (
     <div className="flex flex-col h-full bg-white">
-      {/* Tab Switcher */}
       <div className="flex p-2 bg-slate-100/50 gap-1 mx-4 mt-4 rounded-2xl border border-slate-200/50">
         {([
           { id: "edit",     label: "Entity",     icon: Settings },
@@ -508,97 +687,13 @@ function EditPanel({ field, onChange, onSave, onDelete, onDuplicate, saving, all
             </motion.div>
           )}
 
-          {tab === "edit" && (
-            <motion.div key="edit" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="space-y-6">
-              {inp("Label (Interface)", "label", "text", "e.g. Suspected cases (24h)")}
-              {inp("Label (Localized/BN)", "labelBn", "text", "বাংলা লেবেল")}
-
-              <div>
-                <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Machine Key (API)</label>
-                <div className="relative">
-                  <input value={field.fieldKey} onChange={e => onChange({ fieldKey: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "_") })}
-                    placeholder="e.g. suspected_24h" className="w-full border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm font-mono font-bold text-indigo-600 bg-slate-50/50 focus:outline-none focus:ring-4 focus:ring-indigo-50 focus:border-indigo-400" />
-                  <div className="absolute left-3.5 top-3.5 text-slate-300"><Hash className="w-4 h-4" /></div>
-                </div>
-              </div>
-
-              {/* Data Type Selection */}
-              <div className="space-y-3">
-                <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest">Data Structure</label>
-                <div className="grid grid-cols-1 gap-2">
-                  {FIELD_TYPES.map(ft => (
-                    <button key={ft.value} onClick={() => onChange({ fieldType: ft.value })}
-                      className={`flex items-center gap-4 px-4 py-3 rounded-2xl border-2 text-left transition-all
-                        ${field.fieldType === ft.value 
-                          ? "border-indigo-600 bg-indigo-50/50 shadow-sm" 
-                          : "border-slate-100 text-slate-500 hover:border-slate-200 hover:bg-slate-50"}`}>
-                      <div className={`p-2 rounded-xl scale-90 ${field.fieldType === ft.value ? "bg-indigo-600 text-white shadow-md shadow-indigo-100" : "bg-slate-100 text-slate-400"}`}>
-                        <ft.icon className="w-4 h-4" />
-                      </div>
-                      <div className="flex-1">
-                        <p className={`text-sm font-black tracking-tight ${field.fieldType === ft.value ? "text-slate-900" : "text-slate-600"}`}>{ft.label}</p>
-                        <p className="text-[10px] font-medium opacity-60 leading-tight">{ft.desc}</p>
-                      </div>
-                      {field.fieldType === ft.value && <div className="w-5 h-5 bg-indigo-600 rounded-full flex items-center justify-center text-white"><Check className="w-3 h-3" /></div>}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {field.fieldType === "SELECT" && <OptionsEditor value={field.options} onChange={v => onChange({ options: v })} />}
-
-              {/* Logical Grouping */}
-              <div className="space-y-3">
-                <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest">UI Section Group</label>
-                <div className="grid grid-cols-1 gap-2">
-                  {SECTIONS.map(s => (
-                    <button key={s.key} onClick={() => onChange({ section: s.key })}
-                      className={`flex items-center gap-3 px-4 py-2.5 rounded-xl border-2 text-left text-[11px] font-black uppercase tracking-widest transition-all
-                        ${field.section === s.key 
-                          ? `border-indigo-600 bg-indigo-50/50 text-indigo-700 shadow-sm` 
-                          : "border-slate-100 text-slate-400 hover:bg-slate-50"}`}>
-                      <div className={`w-2 h-2 rounded-full ${s.accent} ${field.section !== s.key && "opacity-40 grayscale"}`} />
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {tog("Strictly Required", "BLOCK SUBMISSION IF EMPTY", "isRequired")}
-              {tog("Global Core KPI", "SHOW ON MAIN STATUS BOARD", "isCoreField")}
-
-              <button onClick={() => setShowAdvanced(!showAdvanced)} className="flex items-center gap-2 text-[10px] font-black text-slate-400 hover:text-indigo-600 uppercase tracking-widest pt-2">
-                {showAdvanced ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />} Configuration Lifecycle
-              </button>
-              
-              <AnimatePresence>
-                {showAdvanced && (
-                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="space-y-4 pt-2 border-t border-slate-100 overflow-hidden">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-1.5">
-                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Activation Date</label>
-                        <input type="date" value={field.activeFrom} onChange={e => onChange({ activeFrom: e.target.value })} className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-700 focus:ring-4 focus:ring-indigo-50 shadow-inner" />
-                      </div>
-                      <div className="space-y-1.5">
-                        <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Sunset Date</label>
-                        <input type="date" value={field.activeTo} onChange={e => onChange({ activeTo: e.target.value })} className="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-700 focus:ring-4 focus:ring-indigo-50 shadow-inner" />
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3 p-4 bg-indigo-50/50 border-2 border-dashed border-indigo-100 rounded-2xl">
-                      <Info className="w-5 h-5 text-indigo-400 flex-shrink-0 mt-0.5" />
-                      <p className="text-[10px] font-bold text-indigo-700 leading-relaxed uppercase tracking-wide">Fields remain active globally unless constraints are defined here. Use for time-limited surveillance.</p>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
-          )}
+          {tab === "edit" && <FieldConfigForm field={field} onChange={onChange} />}
         </AnimatePresence>
       </div>
 
       <div className="p-6 bg-slate-50 border-t border-slate-200">
         <button onClick={onSave} disabled={saving || !field.label || !field.fieldKey}
-          className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-indigo-600 hover:bg-slate-900 ring-2 ring-indigo-600 hover:ring-slate-900 disabled:bg-slate-200 disabled:ring-slate-200 disabled:text-slate-400 text-white rounded-[1.5rem] text-xs font-black uppercase tracking-[0.2em] shadow-xl shadow-indigo-600/20 transition-all active:scale-[0.98]">
+          className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-indigo-600 hover:bg-slate-900 ring-2 ring-indigo-600 hover:ring-slate-900 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-[1.5rem] text-xs font-black uppercase tracking-[0.2em] shadow-xl shadow-indigo-600/20 transition-all active:scale-[0.98]">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {field._isNew ? "Assemble Component" : "Publish Update"}
         </button>
@@ -792,7 +887,6 @@ export default function FormBuilderPage() {
 
       {/* High-Intensity Header */}
       <div className="flex items-center gap-6 px-8 py-5 bg-white border-b border-slate-200 flex-shrink-0 z-20 shadow-sm relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-2 h-full bg-indigo-600" />
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-indigo-600 text-white rounded-2xl shadow-lg shadow-indigo-600/20">
             <LayoutTemplate className="w-5 h-5" />

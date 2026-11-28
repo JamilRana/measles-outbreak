@@ -4,7 +4,8 @@ import { sendEmail } from "@/lib/mail";
 import { startOfDay, endOfDay, subDays, format } from "date-fns";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
-import * as XLSX from "xlsx";
+import writeXlsxFile from "write-excel-file/node";
+import { recordsToSheetData } from "@/lib/excel";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -118,10 +119,9 @@ export async function GET(req: Request) {
       'Serum Sent (24h)': r.dataSnapshot?.serumSent24h,
     }));
 
-    const ws = XLSX.utils.json_to_sheet(excelData);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Reports");
-    const excelBuffer = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+    const excelBuffer = await writeXlsxFile(recordsToSheetData(excelData), {
+      sheet: "Reports",
+    }).toBuffer();
 
     const emailPromises = recipients.map((recipient: any) =>
       sendEmail(

@@ -461,9 +461,9 @@ export default function BackupPage() {
                       Current Records
                     </p>
                   </div>
-                  <div className="p-4 bg-indigo-50 rounded-xl border border-indigo-100 text-center">
-                    <p className="text-3xl font-black text-indigo-700">{totalIncoming.toLocaleString()}</p>
-                    <p className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest mt-1">
+                  <div className="p-4 bg-sky-50 rounded-xl border border-sky-200 text-center">
+                    <p className="text-3xl font-black text-sky-800">{totalIncoming.toLocaleString()}</p>
+                    <p className="text-[10px] font-bold text-sky-700 uppercase tracking-widest mt-1">
                       Incoming Records
                     </p>
                   </div>

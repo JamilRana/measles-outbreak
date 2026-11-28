@@ -559,7 +559,7 @@ export default function SubmissionWindowsPage() {
                 </div>
               )}
               {slots.map((slot: any) => (
-                <motion.div layout key={slot.id} className="bg-white p-8 rounded-[2.5rem] border border-slate-200 border-l-4 border-l-amber-400 shadow-sm hover:shadow-xl transition-all relative overflow-hidden group">
+                <motion.div layout key={slot.id} className="bg-white p-8 rounded-[2.5rem] border border-amber-200 shadow-sm hover:shadow-xl transition-all relative overflow-hidden group">
                   <div className="flex items-start justify-between mb-4 relative z-10">
                      <div className="flex items-center gap-3">
                         <div className="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center">

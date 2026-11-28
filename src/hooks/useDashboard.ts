@@ -52,11 +52,22 @@ export function useDashboardCompliance(params: URLSearchParams | null) {
 }
 
 /**
- * Hook: Settings
+ * Hook: Public Active Outbreaks (for default outbreak selection without auth)
  */
-export function useDashboardSettings() {
+export function usePublicOutbreaks() {
   return useSWR(
-    '/api/admin/settings',
+    '/api/public/outbreaks',
+    fetcher,
+    { revalidateOnFocus: false, dedupingInterval: 300_000 }
+  );
+}
+
+/**
+ * Hook: Settings (admin only)
+ */
+export function useDashboardSettings(enabled = true) {
+  return useSWR(
+    enabled ? '/api/admin/settings' : null,
     fetcher,
     { revalidateOnFocus: false, dedupingInterval: 300_000 }
   );

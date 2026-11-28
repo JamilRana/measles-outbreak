@@ -349,7 +349,7 @@ export default function AuditLogsPage() {
 
           {logs.length === 0 && !loading && (
             <div className="py-24 text-center">
-              <ShieldCheck className="w-16 h-16 text-slate-100 mx-auto mb-4 animate-bounce" />
+              <ShieldCheck className="w-16 h-16 text-slate-200 mx-auto mb-4" />
               <p className="text-slate-400 font-bold uppercase tracking-wider text-xs">No matching audit logs found.</p>
             </div>
           )}

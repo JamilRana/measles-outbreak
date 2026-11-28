@@ -87,16 +87,16 @@ export default function PublicSubmissionSection() {
             <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
               <div className="space-y-8">
                 <section>
-                  <label className="text-[11px] font-black text-slate-900 uppercase tracking-[0.2em] mb-3 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-pulse"></span>
+                  <label className="text-xs font-black text-slate-900 uppercase tracking-wide mb-3 flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-indigo-600 rounded-full"></span>
                     1. Outbreak Context
                   </label>
                   <OutbreakSelector onSelect={setSelectedOutbreakId} />
                 </section>
 
-                <section>
-                  <label className="text-[11px] font-black text-slate-900 uppercase tracking-[0.2em] mb-3 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full"></span>
+                <section className="pt-6 border-t border-slate-100">
+                  <label className="text-xs font-black text-slate-900 uppercase tracking-wide mb-3 flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-indigo-600 rounded-full"></span>
                     2. Facility Identity
                   </label>
                   <LocationSelector onSelect={setSelectedFacilityId} />
@@ -106,7 +106,7 @@ export default function PublicSubmissionSection() {
 
             {/* Visual Guide / Tip */}
             <div className="hidden lg:block p-6 bg-indigo-50 rounded-3xl border border-indigo-100">
-              <p className="text-[10px] font-bold text-indigo-900 uppercase tracking-widest leading-relaxed">
+              <p className="text-sm font-medium text-indigo-950 leading-relaxed">
                 Ensure all daily figures are cross-checked with your local registry before clicking submit.
               </p>
             </div>
@@ -116,10 +116,10 @@ export default function PublicSubmissionSection() {
           <div className="lg:col-span-8">
             {!selectedFacilityId ? (
               <div className="bg-white/60 border-2 border-dashed border-slate-300 rounded-[3rem] py-24 text-center">
-                <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center mx-auto mb-4 text-slate-300">
+                <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center mx-auto mb-4 text-slate-400">
                   <span className="text-2xl font-black">!</span>
                 </div>
-                <p className="text-slate-500 font-bold uppercase text-[10px] tracking-widest">
+                <p className="text-slate-600 font-semibold text-sm">
                   Select a facility on the left to load the reporting form.
                 </p>
               </div>

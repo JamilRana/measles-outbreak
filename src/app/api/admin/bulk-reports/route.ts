@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import * as XLSX from "xlsx";
+import writeXlsxFile from "write-excel-file/node";
+import { readSheet } from "read-excel-file/node";
+import { parseCsvRows, recordsToCsvBuffer, recordsToSheetData } from "@/lib/excel";
 import { createAuditLog, AuditActions } from "@/lib/audit";
 import { hasPermission } from "@/lib/rbac";
 
@@ -52,13 +54,9 @@ export async function GET(req: Request) {
       return row;
     });
 
-    const worksheet = XLSX.utils.json_to_sheet(data);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Sample Reports");
-
     if (format === "csv") {
-      const csv = XLSX.utils.sheet_to_csv(worksheet);
-      return new Response(csv, {
+      const csvBuffer = recordsToCsvBuffer(data);
+      return new Response(new Uint8Array(csvBuffer), {
         headers: {
           "Content-Type": "text/csv",
           "Content-Disposition": `attachment; filename="sample_reports_${outbreakId}.csv"`
@@ -66,9 +64,11 @@ export async function GET(req: Request) {
       });
     }
 
-    const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
+    const buffer = await writeXlsxFile(recordsToSheetData(data), {
+      sheet: "Sample Reports",
+    }).toBuffer();
 
-    return new Response(buffer, {
+    return new Response(new Uint8Array(buffer), {
       headers: {
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "Content-Disposition": `attachment; filename="sample_reports_${outbreakId}.xlsx"`
@@ -107,9 +107,9 @@ export async function POST(req: Request) {
     }
 
     const fileName = file.name.toLowerCase();
-    const validExtensions = ['.xlsx', '.xls', '.csv'];
+    const validExtensions = ['.xlsx', '.csv'];
     if (!validExtensions.some(ext => fileName.endsWith(ext))) {
-      return NextResponse.json({ error: "Invalid file format. Only .xlsx, .xls, and .csv files are allowed" }, { status: 400 });
+      return NextResponse.json({ error: "Invalid file format. Only .xlsx and .csv files are allowed" }, { status: 400 });
     }
 
     const formFields = await prisma.formField.findMany({
@@ -117,12 +117,29 @@ export async function POST(req: Request) {
     });
 
     const buffer = await file.arrayBuffer();
-    const workbook = XLSX.read(buffer, { type: 'array' });
-    const firstSheetName = workbook.SheetNames[0];
-    const worksheet = workbook.Sheets[firstSheetName];
-    
-    // Convert to JSON with headers
-    const jsonData: any[] = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+    const rawRows: unknown[][] = fileName.endsWith(".csv")
+      ? parseCsvRows(Buffer.from(buffer).toString("utf8"))
+      : await readSheet(Buffer.from(buffer));
+
+    if (!rawRows || rawRows.length === 0) {
+      return NextResponse.json({ error: "The uploaded file is empty" }, { status: 400 });
+    }
+
+    const headers = rawRows[0].map((cell) => String(cell ?? "").trim());
+    const jsonData: Record<string, unknown>[] = [];
+    for (let r = 1; r < rawRows.length; r++) {
+      const row = rawRows[r];
+      const rowObj: Record<string, unknown> = {};
+      let hasValue = false;
+      for (let col = 0; col < headers.length; col++) {
+        const header = headers[col];
+        if (!header) continue;
+        const normalizedVal = row[col] ?? "";
+        if (normalizedVal !== "") hasValue = true;
+        rowObj[header] = normalizedVal;
+      }
+      if (hasValue) jsonData.push(rowObj);
+    }
     
     if (jsonData.length === 0) {
       return NextResponse.json({ error: "The uploaded file is empty" }, { status: 400 });

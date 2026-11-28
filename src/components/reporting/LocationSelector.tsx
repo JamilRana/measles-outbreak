@@ -85,16 +85,16 @@ export default function LocationSelector({ onSelect, disabled }: LocationSelecto
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl shadow-sm relative">
+    <div className="relative">
       {/* Header */}
-      <div className="px-5 py-3 border-b border-slate-50 bg-blue-50/50 flex items-center gap-2 rounded-t-xl">
-        <Navigation className="w-4 h-4 text-blue-600" />
-        <h3 className="font-bold text-sm text-blue-600">
+      <div className="pb-3 mb-4 border-b border-slate-100 flex items-center gap-2">
+        <Navigation className="w-4 h-4 text-blue-700" />
+        <h2 className="font-bold text-sm text-blue-700">
           {t('publicSubmit.selectLocation')}
-        </h3>
+        </h2>
       </div>
       
-      <div className="p-6">
+      <div>
         {/* Division & District Grid */}
         <div className="grid grid-cols-1 gap-6 mb-6">
           <div className="space-y-1.5">

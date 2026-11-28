@@ -43,7 +43,6 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import { useSession } from 'next-auth/react';
 import { hasPermission } from '@/lib/rbac';
 import AdminOutbreakSelector from '@/components/AdminOutbreakSelector';
-import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import ScrollToTop from '@/components/ScrollToTop';
@@ -565,10 +564,32 @@ export default function UnifiedReportingHub() {
         return row;
       });
 
-      const ws = XLSX.utils.json_to_sheet(worksheetData);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Reports");
-      XLSX.writeFile(wb, `DGHS_Reports_${viewMode}_${format(new Date(), 'yyyyMMdd_HHmm')}.xlsx`);
+      const writeXlsxFile = (await import('write-excel-file/browser')).default;
+      const headers = worksheetData.length > 0 ? Object.keys(worksheetData[0]) : [];
+      const sheetData =
+        worksheetData.length > 0
+          ? [
+              headers.map((h) => ({ value: h, fontWeight: 'bold' as const })),
+              ...worksheetData.map((row: Record<string, unknown>) =>
+                headers.map((h) => {
+                  const val = row[h];
+                  return {
+                    value:
+                      typeof val === 'number' ||
+                      typeof val === 'boolean' ||
+                      val instanceof Date
+                        ? val
+                        : val == null
+                        ? ''
+                        : String(val),
+                  };
+                })
+              ),
+            ]
+          : [];
+      await writeXlsxFile(sheetData, { sheet: "Reports" }).toFile(
+        `DGHS_Reports_${viewMode}_${format(new Date(), 'yyyyMMdd_HHmm')}.xlsx`
+      );
     } catch (err) {
       alert("Failed to export: " + (err as any).message);
     } finally {
@@ -1459,8 +1480,68 @@ const StickyHorizontalScrollbar = ({ targetRef }: { targetRef: React.RefObject<H
   );
 };
 
-function ReportEntryModal({ mode, item, outbreakId, selectedDate, dynamicFields, onClose, onSuccess }: any) {
+const DEFAULT_ENTRY_FIELDS = [
+  { label: 'Suspected cases (24h)', key: 'suspected24h' },
+  { label: 'Confirmed cases (24h)', key: 'confirmed24h' },
+  { label: 'Deaths (Suspected/24h)', key: 'suspectedDeath24h' },
+  { label: 'Deaths (Confirmed/24h)', key: 'confirmedDeath24h' },
+  { label: 'Current Admissions', key: 'admitted24h' },
+  { label: 'Discharges (24h)', key: 'discharged24h' },
+];
+
+function ReportEntryFields({
+  dynamicFields,
+  formData,
+  onFieldChange,
+}: {
+  dynamicFields: any[];
+  formData: Record<string, any>;
+  onFieldChange: (key: string, value: string) => void;
+}) {
   const { i18n } = useTranslation();
+
+  if (dynamicFields.length > 0) {
+    return (
+      <div className="grid grid-cols-2 gap-x-8 gap-y-10">
+        {dynamicFields.map((field: any) => (
+          <div key={field.id} className="space-y-3">
+            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 leading-tight block">
+              {i18n.language === 'bn' ? field.labelBn || field.label : field.label}
+            </label>
+            <input
+              type={field.fieldType === 'NUMBER' ? 'number' : 'text'}
+              min="0"
+              placeholder="0"
+              value={formData[field.fieldKey] || ''}
+              onChange={(e) => onFieldChange(field.fieldKey, e.target.value)}
+              className="w-full bg-slate-50 border border-slate-200 rounded-2xl py-4 px-6 text-sm font-black text-indigo-600 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all tabular-nums"
+            />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-2 gap-x-8 gap-y-10">
+      {DEFAULT_ENTRY_FIELDS.map((field) => (
+        <div key={field.key} className="space-y-3">
+          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 leading-tight block">{field.label}</label>
+          <input
+            type="number"
+            min="0"
+            placeholder="0"
+            value={formData[field.key]}
+            onChange={(e) => onFieldChange(field.key, e.target.value)}
+            className="w-full bg-slate-50 border border-slate-200 rounded-2xl py-4 px-6 text-sm font-black text-indigo-600 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all tabular-nums"
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ReportEntryModal({ mode, item, outbreakId, selectedDate, dynamicFields, onClose, onSuccess }: any) {
   const [formData, setFormData] = useState<any>({
     reportingDate: mode === 'EDIT' ? (item.reportingDate || '').split('T')[0] : selectedDate,
     suspected24h: mode === 'EDIT' ? item.suspected24h : '',
@@ -1470,17 +1551,18 @@ function ReportEntryModal({ mode, item, outbreakId, selectedDate, dynamicFields,
     admitted24h: mode === 'EDIT' ? item.admitted24h : '',
     discharged24h: mode === 'EDIT' ? item.discharged24h : '',
     serumSent24h: mode === 'EDIT' ? item.serumSent24h : '',
-    ...item?.dataSnapshot // For dynamic fields
+    ...item?.dataSnapshot
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const facility = mode === 'EDIT' ? item.facility : item;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setError(null);
 
-    const facility = mode === 'EDIT' ? item.facility : item;
     const url = mode === 'EDIT' ? `/api/reports/${item.id}` : '/api/reports';
     const method = mode === 'EDIT' ? 'PUT' : 'POST';
 
@@ -1491,7 +1573,7 @@ function ReportEntryModal({ mode, item, outbreakId, selectedDate, dynamicFields,
         body: JSON.stringify({
           ...formData,
           facilityId: facility.id,
-          outbreakId: outbreakId,
+          outbreakId,
           division: facility.division,
           district: facility.district,
           facilityName: facility.facilityName
@@ -1504,14 +1586,12 @@ function ReportEntryModal({ mode, item, outbreakId, selectedDate, dynamicFields,
         const data = await res.json();
         setError(data.error || 'Operation failed');
       }
-    } catch (err) {
+    } catch {
       setError('Network communication error');
     } finally {
       setSaving(false);
     }
   };
-
-  const facility = mode === 'EDIT' ? item.facility : item;
 
   return (
     <div className="fixed inset-0 z-[120] flex items-start justify-center p-4 bg-slate-900/60 backdrop-blur-md overflow-y-auto pt-16 md:pt-24">
@@ -1522,7 +1602,6 @@ function ReportEntryModal({ mode, item, outbreakId, selectedDate, dynamicFields,
         className="bg-white rounded-[3rem] w-full max-w-2xl shadow-3xl border border-white/20 overflow-hidden"
       >
         <div className="px-10 py-10 border-b border-slate-100 flex items-center justify-between bg-white relative">
-          <div className="absolute top-0 left-0 w-2 h-full bg-indigo-600" />
           <div>
             <h3 className="text-3xl font-black text-slate-900 tracking-tighter">
               {mode === 'EDIT' ? 'Modify Snapshot' : 'Field Entry'}
@@ -1566,46 +1645,11 @@ function ReportEntryModal({ mode, item, outbreakId, selectedDate, dynamicFields,
 
           <div className="h-px bg-slate-100 w-full" />
 
-          <div className="grid grid-cols-2 gap-x-8 gap-y-10">
-            {dynamicFields.length > 0 ? (
-              dynamicFields.map((field: any) => (
-                <div key={field.id} className="space-y-3">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 leading-tight block">
-                    {i18n.language === 'bn' ? field.labelBn || field.label : field.label}
-                  </label>
-                  <input
-                    type={field.fieldType === 'NUMBER' ? 'number' : 'text'}
-                    min="0"
-                    placeholder="0"
-                    value={formData[field.fieldKey] || ''}
-                    onChange={(e) => setFormData({ ...formData, [field.fieldKey]: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl py-4 px-6 text-sm font-black text-indigo-600 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all tabular-nums"
-                  />
-                </div>
-              ))
-            ) : (
-              [
-                { label: 'Suspected cases (24h)', key: 'suspected24h' },
-                { label: 'Confirmed cases (24h)', key: 'confirmed24h' },
-                { label: 'Deaths (Suspected/24h)', key: 'suspectedDeath24h' },
-                { label: 'Deaths (Confirmed/24h)', key: 'confirmedDeath24h' },
-                { label: 'Current Admissions', key: 'admitted24h' },
-                { label: 'Discharges (24h)', key: 'discharged24h' },
-              ].map((field) => (
-                <div key={field.key} className="space-y-3">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 leading-tight block">{field.label}</label>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="0"
-                    value={formData[field.key]}
-                    onChange={(e) => setFormData({ ...formData, [field.key]: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-2xl py-4 px-6 text-sm font-black text-indigo-600 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all tabular-nums"
-                  />
-                </div>
-              ))
-            )}
-          </div>
+          <ReportEntryFields
+            dynamicFields={dynamicFields}
+            formData={formData}
+            onFieldChange={(key, value) => setFormData({ ...formData, [key]: value })}
+          />
         </form>
 
         <div className="px-10 py-10 bg-slate-50 border-t border-slate-100 flex items-center justify-between">

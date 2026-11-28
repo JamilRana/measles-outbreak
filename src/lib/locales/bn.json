@@ -49,7 +49,7 @@
   },
   "nav": {
     "dashboard": "ড্যাশবোর্ড",
-    "form": "ফরম",
+    "report": "ফরম",
     "admin": "অ্যাডমিন",
     "myReports": "রিপোর্ট",
     "signIn": "সাইন ইন",
@@ -57,7 +57,7 @@
     "facility": "ফ্যাসিলিটি",
     "login": "লগইন",
     "register": "ফ্যাসিলিটি নিবন্ধন",
-    "press release": "প্রেস "
+    "bulletin": "প্রেস"
   },
   "home": {
     "title": "মনিটরিং ড্যাশবোর্ড",

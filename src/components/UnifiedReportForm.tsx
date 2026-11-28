@@ -297,7 +297,9 @@ export default function UnifiedReportForm({
             localStorage.setItem(draftKey, JSON.stringify(formData));
             setDraftSavedAt(new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
           }
-        } catch (e) {}
+        } catch (e) {
+          console.warn("Failed to auto-save local draft:", e);
+        }
       }, 800);
       return () => clearTimeout(timer);
     }
@@ -316,7 +318,9 @@ export default function UnifiedReportForm({
             setDraftSavedAt("Restored from local storage");
           }
         }
-      } catch (e) {}
+      } catch (e) {
+        console.warn("Failed to restore local draft:", e);
+      }
     }
   }, [facilityId, selectedDate, mode]);
 
@@ -426,7 +430,9 @@ export default function UnifiedReportForm({
           if (typeof window !== 'undefined' && facilityId && selectedDate) {
             localStorage.removeItem(`measles_draft_${facilityId}_${selectedDate}`);
           }
-        } catch (e) {}
+        } catch (e) {
+          console.warn("Failed to auto-save local draft:", e);
+        }
         setIsSuccess(true);
         setIsPreview(false);
         if (result.id) setReportId(result.id);
@@ -866,7 +872,7 @@ export default function UnifiedReportForm({
                 className={`font-black py-5 px-16 rounded-2xl shadow-xl transition-all flex items-center justify-center gap-2 text-xs uppercase tracking-[0.2em] active:scale-95 w-full md:w-auto ${
                   validationErrors.filter(e => e.severity === 'error').length > 0
                     ? 'bg-red-100 text-red-400 cursor-not-allowed shadow-none'
-                    : 'bg-indigo-600 hover:bg-black text-white shadow-indigo-100 disabled:bg-slate-200 disabled:text-slate-400'
+                    : 'bg-indigo-600 hover:bg-black text-white shadow-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed'
                 }`}
               >
                 {isSubmitting ? (

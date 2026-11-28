@@ -52,6 +52,7 @@ import {
   useCumulativeSummary,
   useDashboardConfig,
   useDashboardSettings,
+  usePublicOutbreaks,
   useDashboardIndicators,
   useDashboardCompliance
 } from "@/hooks/useDashboard";
@@ -231,7 +232,8 @@ export default function DashboardPage() {
   }, [selectedDivision, selectedDistrict, selectedFacilityId, viewMode, filterDate, dateRange, tableSearchTerm]);
 
   // -- SWR Hooks (Parallel Data Fetching) --
-  const { data: settings } = useDashboardSettings();
+  const { data: publicOutbreaks } = usePublicOutbreaks();
+  const { data: settings } = useDashboardSettings(Boolean(session?.user));
   const { data: indicators } = useDashboardIndicators();
   const { data: config, isLoading: configLoading } = useDashboardConfig(selectedOutbreakId);
 
@@ -337,12 +339,15 @@ export default function DashboardPage() {
     }
   }, [selectedDistrict]);
 
-  // Sync default outbreak from settings if not selected
+  // Sync default outbreak from settings or public outbreaks if not selected
   useEffect(() => {
-    if (!selectedOutbreakId && settings?.defaultOutbreakId) {
+    if (selectedOutbreakId) return;
+    if (settings?.defaultOutbreakId) {
       setSelectedOutbreakId(settings.defaultOutbreakId);
+    } else if (Array.isArray(publicOutbreaks) && publicOutbreaks.length > 0) {
+      setSelectedOutbreakId(publicOutbreaks[0].id);
     }
-  }, [settings, selectedOutbreakId]);
+  }, [settings, publicOutbreaks, selectedOutbreakId]);
 
   // Derived Values
   const stats = useMemo(() => {
@@ -1203,7 +1208,7 @@ export default function DashboardPage() {
             <div className="bg-white rounded-[2.5rem] border border-slate-200 overflow-hidden shadow-xl">
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse">
-                  <thead className="bg-slate-900 text-white text-[9px] font-black uppercase tracking-[0.12em] text-center">
+                  <thead className="bg-slate-900 text-white text-xs font-black uppercase tracking-wider text-center">
                     <tr>
                       <th
                         rowSpan={3}
@@ -1232,7 +1237,7 @@ export default function DashboardPage() {
                         {i18n.language === "bn" ? "মোট প্রাদুর্ভাব" : "Cumulative Outbreak Volume"}
                       </th>
                     </tr>
-                    <tr className="bg-slate-900 border-t border-white/10 text-[8px]">
+                    <tr className="bg-slate-900 border-t border-white/10 text-xs">
                       <th colSpan={2} className="px-3 py-2.5 border-r border-white/10 bg-slate-800/60">
                         {i18n.language === "bn" ? "সন্দেহভাজন" : "Suspected"}
                       </th>
@@ -1258,7 +1263,7 @@ export default function DashboardPage() {
                         {i18n.language === "bn" ? "ছাড়পত্র" : "Discharged"}
                       </th>
                     </tr>
-                    <tr className="bg-slate-950 text-slate-400 border-t border-slate-800 text-[8px]">
+                    <tr className="bg-slate-950 text-slate-300 border-t border-slate-800 text-[11px]">
                       {renderSortableHeader("today.suspected", i18n.language === "bn" ? "কেস" : "Cases", "bg-slate-900 text-white")}
                       {renderSortableHeader("today.suspectedDeath", i18n.language === "bn" ? "মৃত্যু" : "Deaths", "bg-slate-900 text-rose-400")}
                       {renderSortableHeader("today.confirmed", i18n.language === "bn" ? "কেস" : "Cases", "bg-slate-900 text-white")}

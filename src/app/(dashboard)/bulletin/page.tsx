@@ -623,9 +623,9 @@ export default function BulletinPage() {
         </div>
         <div className="text-center space-y-3">
           <div className="flex items-center justify-center gap-2">
-            <span className="w-2 h-2 bg-indigo-600 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-            <span className="w-2 h-2 bg-indigo-500 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-            <span className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce"></span>
+            <span className="w-2 h-2 bg-indigo-600 rounded-full animate-pulse [animation-delay:-0.3s]"></span>
+            <span className="w-2 h-2 bg-indigo-500 rounded-full animate-pulse [animation-delay:-0.15s]"></span>
+            <span className="w-2 h-2 bg-indigo-400 rounded-full animate-pulse"></span>
           </div>
           <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.5em] animate-pulse">
             {t('bulletin.nationalSurveillance')}
@@ -655,8 +655,7 @@ export default function BulletinPage() {
   return (
     <div className="min-h-screen bg-[#F1F3F6] p-4 md:p-8 font-sans print:bg-white print:p-0">
       <style jsx global>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
-        body { font-family: var(--font-nikosh), 'Inter', sans-serif; }
+        body { font-family: var(--font-nikosh), system-ui, -apple-system, sans-serif; }
         @media print {
           @page { size: auto; margin: 2mm 5mm !important; }
           body { font-size: 10pt; line-height: 1.1; font-family: 'Times New Roman', Times, serif !important; background-color: white !important; }

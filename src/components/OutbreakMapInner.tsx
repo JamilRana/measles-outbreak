@@ -119,6 +119,34 @@ function getGeoJsonBounds(featureOrFeatures: any): [[number, number], [number, n
   return [[minLat, minLng], [maxLat, maxLng]];
 }
 
+function getTargetMapView(
+  geoJsonData: any,
+  selectedDivision?: string | null,
+  selectedDistrict?: string | null
+): { bounds: L.LatLngBoundsExpression; padding: [number, number]; maxZoom: number } | null {
+  const normDist = selectedDistrict ? normalizeDistrictName(selectedDistrict).toLowerCase() : '';
+  if (normDist) {
+    const feature = geoJsonData.features?.find(
+      (f: any) =>
+        normalizeDistrictName(f.properties?.district || f.properties?.ADM2_EN).toLowerCase() === normDist
+    );
+    const bounds = feature ? getGeoJsonBounds(feature) : null;
+    if (bounds) return { bounds, padding: [60, 60], maxZoom: 9 };
+  }
+
+  const normDiv = selectedDivision ? normalizeDivisionName(selectedDivision).toLowerCase() : '';
+  if (normDiv) {
+    const divisionFeatures = geoJsonData.features?.filter(
+      (f: any) =>
+        normalizeDivisionName(f.properties?.division || f.properties?.ADM1_EN).toLowerCase() === normDiv
+    );
+    const bounds = divisionFeatures?.length ? getGeoJsonBounds(divisionFeatures) : null;
+    if (bounds) return { bounds, padding: [45, 45], maxZoom: 8 };
+  }
+
+  return null;
+}
+
 /**
  * Internal Map Controller:
  * Handles smooth animated zoom-in on Division / District selection,
@@ -138,52 +166,17 @@ function MapViewController({
   useEffect(() => {
     if (!map) return;
 
-    const normDist = selectedDistrict ? normalizeDistrictName(selectedDistrict).toLowerCase() : '';
-    const normDiv = selectedDivision ? normalizeDivisionName(selectedDivision).toLowerCase() : '';
-
-    // 1. Zoom in to selected District (e.g. Barguna)
-    if (normDist) {
-      const feature = geoJsonData.features?.find((f: any) => {
-        const d = normalizeDistrictName(f.properties?.district || f.properties?.ADM2_EN).toLowerCase();
-        return d === normDist;
+    const target = getTargetMapView(geoJsonData, selectedDivision, selectedDistrict);
+    if (target) {
+      map.fitBounds(target.bounds, {
+        padding: target.padding,
+        maxZoom: target.maxZoom,
+        animate: true,
+        duration: 0.8,
       });
-
-      if (feature) {
-        const bounds = getGeoJsonBounds(feature);
-        if (bounds) {
-          map.fitBounds(bounds, {
-            padding: [60, 60],
-            maxZoom: 9,
-            animate: true,
-            duration: 0.8,
-          });
-          return;
-        }
-      }
+      return;
     }
 
-    // 2. Zoom in to selected Division (e.g. Barisal / Barishal)
-    if (normDiv) {
-      const divisionFeatures = geoJsonData.features?.filter((f: any) => {
-        const div = normalizeDivisionName(f.properties?.division || f.properties?.ADM1_EN).toLowerCase();
-        return div === normDiv;
-      });
-
-      if (divisionFeatures && divisionFeatures.length > 0) {
-        const bounds = getGeoJsonBounds(divisionFeatures);
-        if (bounds) {
-          map.fitBounds(bounds, {
-            padding: [45, 45],
-            maxZoom: 8,
-            animate: true,
-            duration: 0.8,
-          });
-          return;
-        }
-      }
-    }
-
-    // 3. Deselected -> Zoom out to show all of Bangladesh
     map.flyTo([23.8, 90.3], 7, {
       animate: true,
       duration: 0.8,

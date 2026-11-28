@@ -4,7 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { getBdTime, getBdDateString } from "@/lib/timezone";
-import ExcelJS from "exceljs";
+import writeXlsxFile, { type SheetData } from "write-excel-file/node";
 
 function escapeCsvField(val: any): string {
   if (val === null || val === undefined) return "";
@@ -259,48 +259,42 @@ export async function GET(req: NextRequest) {
     // ==========================================
     // 2. RAW EXCEL EXPORT (Direct In-Memory Generation)
     // ==========================================
-    const workbook = new ExcelJS.Workbook();
-    workbook.creator = "DGHS National Outbreak Surveillance";
-    workbook.created = new Date();
-
-    const sheet = workbook.addWorksheet("Raw_Data_by_Date_Facility", {
-      views: [{ state: "frozen", ySplit: 1 }],
-    });
-
-    sheet.columns = [
-      { header: "Report Date", key: "report_date", width: 14 },
-      { header: "Facility Code", key: "facility_code", width: 14 },
-      { header: "Facility Name", key: "facility_name", width: 32 },
-      { header: "Facility Type", key: "facility_type", width: 16 },
-      { header: "Division", key: "division", width: 14 },
-      { header: "District", key: "district", width: 14 },
-      { header: "Upazila", key: "upazila", width: 14 },
-      { header: "Suspected (24h)", key: "suspected_cases", width: 16 },
-      { header: "Confirmed (24h)", key: "confirmed_cases", width: 16 },
-      { header: "Suspected Deaths", key: "suspected_deaths", width: 16 },
-      { header: "Confirmed Deaths", key: "confirmed_deaths", width: 16 },
-      { header: "Total Deaths", key: "total_deaths", width: 14 },
-      { header: "Admitted (24h)", key: "admitted", width: 14 },
-      { header: "Discharged (24h)", key: "discharged", width: 16 },
-      { header: "Serum Sent", key: "serum_sent", width: 14 },
-      { header: "Serum Tested", key: "serum_tested", width: 14 },
-      { header: "Nil Report", key: "is_nil_report", width: 12 },
-      { header: "Status", key: "status", width: 12 },
-      { header: "Submitted At", key: "submitted_at", width: 20 },
-      { header: "Reporter", key: "reporter_name", width: 22 },
-      { header: "Remarks", key: "remarks", width: 28 },
+    const exportColumns = [
+      { header: "Report Date", width: 14 },
+      { header: "Facility Code", width: 14 },
+      { header: "Facility Name", width: 32 },
+      { header: "Facility Type", width: 16 },
+      { header: "Division", width: 14 },
+      { header: "District", width: 14 },
+      { header: "Upazila", width: 14 },
+      { header: "Suspected (24h)", width: 16 },
+      { header: "Confirmed (24h)", width: 16 },
+      { header: "Suspected Deaths", width: 16 },
+      { header: "Confirmed Deaths", width: 16 },
+      { header: "Total Deaths", width: 14 },
+      { header: "Admitted (24h)", width: 14 },
+      { header: "Discharged (24h)", width: 16 },
+      { header: "Serum Sent", width: 14 },
+      { header: "Serum Tested", width: 14 },
+      { header: "Nil Report", width: 12 },
+      { header: "Status", width: 12 },
+      { header: "Submitted At", width: 20 },
+      { header: "Reporter", width: 22 },
+      { header: "Remarks", width: 28 },
     ];
 
-    // Header styling: Dark slate with white bold text
-    const headerRow = sheet.getRow(1);
-    headerRow.height = 26;
-    headerRow.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
-    headerRow.fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: "FF0F172A" }, // slate-900
-    };
-    headerRow.alignment = { vertical: "middle", horizontal: "center" };
+    const headerCells = exportColumns.map((col) => ({
+      value: col.header,
+      fontWeight: "bold" as const,
+      color: "#FFFFFF",
+      backgroundColor: "#0F172A",
+      align: "center" as const,
+      alignVertical: "center" as const,
+      height: 26,
+      fontSize: 10,
+    }));
+
+    const sheetData: SheetData = [headerCells];
 
     for (const r of reports) {
       const snap = (r.dataSnapshot as Record<string, any>) || {};
@@ -323,34 +317,38 @@ export async function GET(req: NextRequest) {
 
       const dateStr = r.periodStart.toISOString().split("T")[0];
       const submittedAt = r.createdAt.toISOString().replace("T", " ").substring(0, 19);
-      const remarks = snap.remarks || snap.comments || "";
+      const remarks = String(snap.remarks || snap.comments || "");
 
-      sheet.addRow({
-        report_date: dateStr,
-        facility_code: r.facility?.facilityCode || "",
-        facility_name: r.facility?.facilityName || "",
-        facility_type: r.facility?.facilityType || "",
-        division: r.facility?.division || "",
-        district: r.facility?.district || "",
-        upazila: r.facility?.upazila || "",
-        suspected_cases: suspected,
-        confirmed_cases: confirmed,
-        suspected_deaths: suspDeath,
-        confirmed_deaths: confDeath,
-        total_deaths: totalDeaths,
-        admitted,
-        discharged,
-        serum_sent: serumSent,
-        serum_tested: serumTested,
-        is_nil_report: isNilReport ? "YES" : "NO",
-        status: r.status,
-        submitted_at: submittedAt,
-        reporter_name: r.user?.name || "",
-        remarks,
-      });
+      sheetData.push([
+        { value: dateStr },
+        { value: r.facility?.facilityCode || "" },
+        { value: r.facility?.facilityName || "" },
+        { value: r.facility?.facilityType || "" },
+        { value: r.facility?.division || "" },
+        { value: r.facility?.district || "" },
+        { value: r.facility?.upazila || "" },
+        { value: suspected },
+        { value: confirmed },
+        { value: suspDeath },
+        { value: confDeath },
+        { value: totalDeaths },
+        { value: admitted },
+        { value: discharged },
+        { value: serumSent },
+        { value: serumTested },
+        { value: isNilReport ? "YES" : "NO" },
+        { value: r.status },
+        { value: submittedAt },
+        { value: r.user?.name || "" },
+        { value: remarks },
+      ]);
     }
 
-    const buffer = await workbook.xlsx.writeBuffer();
+    const buffer = await writeXlsxFile(sheetData, {
+      sheet: "Raw_Data_by_Date_Facility",
+      stickyRowsCount: 1,
+      columns: exportColumns.map((col) => ({ width: col.width })),
+    }).toBuffer();
 
     return new NextResponse(buffer as any, {
       status: 200,

@@ -3,12 +3,16 @@ import axios from "axios";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
 const HRM_BASE = "https://hrm.dghs.gov.bd/api/1.0";
-const CLIENT_ID = process.env.HRM_CLIENT_ID ? parseInt(process.env.HRM_CLIENT_ID) : 18520;
-const API_TOKEN =
-  process.env.HRM_API_TOKEN || "32b0e3fff64de942449ec67b6b2244704db2282b08a5491de91dfabc7dfe9797";
 
 export async function POST(req: NextRequest) {
   try {
+    const apiToken = process.env.HRM_API_TOKEN;
+    const clientId = process.env.HRM_CLIENT_ID ? parseInt(process.env.HRM_CLIENT_ID, 10) : NaN;
+    if (!apiToken || Number.isNaN(clientId)) {
+      console.error("HRM configuration missing: HRM_API_TOKEN or HRM_CLIENT_ID is not set.");
+      return Response.json({ error: "HRM authentication is not configured" }, { status: 500 });
+    }
+
     const clientIp = getClientIp(req);
     const rl = await rateLimit(`hrm-auth:${clientIp}`, { limit: 5, window: 300 });
     if (!rl.success) {
@@ -25,8 +29,8 @@ export async function POST(req: NextRequest) {
       )}`,
       {
         headers: {
-          "X-Auth-Token": API_TOKEN,
-          "client-id": CLIENT_ID,
+          "X-Auth-Token": apiToken,
+          "client-id": clientId,
           "Content-Type": "application/x-www-form-urlencoded",
         },
       }
@@ -37,7 +41,7 @@ export async function POST(req: NextRequest) {
 
     // Step 2: Get user info
     const userRes = await axios.get(`${HRM_BASE}/sso/token/${access_token}`, {
-      headers: { "X-Auth-Token": API_TOKEN, "client-id": CLIENT_ID },
+      headers: { "X-Auth-Token": apiToken, "client-id": clientId },
     });
 
     const { email, facility_id } = userRes.data;
@@ -46,7 +50,7 @@ export async function POST(req: NextRequest) {
     // Step 3: Get facility info
     const facilityRes = await axios.get(
       `${HRM_BASE}/facilities/${facility_id}`,
-      { headers: { "X-Auth-Token": API_TOKEN, "client-id": CLIENT_ID } }
+      { headers: { "X-Auth-Token": apiToken, "client-id": clientId } }
     );
     const facilityData = facilityRes.data.data;
 

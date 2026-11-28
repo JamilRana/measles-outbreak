@@ -28,7 +28,7 @@ export default function LandingHero() {
               </span>
               <h1 className="text-4xl tracking-tight font-black text-slate-900 sm:text-5xl md:text-6xl lg:text-7xl leading-tight">
                 Monitoring Measles <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">
+                <span className="text-teal-700">
                   Across Districts
                 </span>
               </h1>
@@ -75,7 +75,7 @@ export default function LandingHero() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.7, delay: 0.2 }}
-              className="relative p-4 rounded-[2.5rem] bg-gradient-to-br from-indigo-500/10 to-purple-500/10 border border-white shadow-inner"
+              className="relative p-4 rounded-[2.5rem] bg-slate-100/80 border border-slate-200/80 shadow-inner"
             >
               <div className="bg-white rounded-[2rem] shadow-2xl overflow-hidden border border-slate-100">
                 <div className="p-6 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
