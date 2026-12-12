@@ -55,45 +55,39 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0f172a] selection:bg-indigo-500/30 py-12 px-4">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(79,70,229,0.1),transparent_50%)]" />
-      
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-xl p-8 relative z-10"
-      >
-        <div className="text-center mb-10">
-          <div className="inline-flex p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 mb-4 shadow-2xl shadow-indigo-500/20">
-            <Hospital className="w-8 h-8 text-indigo-400" />
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 py-10 px-4">
+      <div className="w-full max-w-xl bg-white border border-slate-200 rounded-xl shadow-sm p-6 sm:p-8">
+        <div className="text-center mb-6">
+          <div className="inline-flex p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 mb-3">
+            <Hospital className="w-6 h-6 text-indigo-700" />
           </div>
-          <h1 className="text-3xl font-bold text-white tracking-tight">Facility Registration</h1>
-          <p className="text-slate-400 mt-2">Create an account for your reporting unit</p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Facility Registration</h1>
+          <p className="text-sm text-slate-600 mt-1">Create an account for your reporting unit</p>
         </div>
 
         {error && (
-          <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-start gap-3 text-red-400 text-sm">
-            <AlertCircle className="w-5 h-5 flex-shrink-0" />
+          <div className="mb-5 p-3.5 bg-rose-50 border border-rose-200 rounded-lg flex items-start gap-2.5 text-rose-800 text-sm">
+            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
             <p>{error}</p>
-          </motion.div>
+          </div>
         )}
 
         {success && (
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="mb-6 p-12 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl text-center">
-            <CheckCircle2 className="w-16 h-16 text-emerald-400 mx-auto mb-4" />
-            <h3 className="text-xl font-bold text-white mb-2">Registration Successful!</h3>
-            <p className="text-emerald-400/80 mb-6">{success}</p>
-            <Link href="/login" className="text-white hover:text-indigo-400 font-medium underline">
+          <div className="mb-5 p-8 bg-emerald-50 border border-emerald-200 rounded-xl text-center">
+            <CheckCircle2 className="w-12 h-12 text-emerald-700 mx-auto mb-3" />
+            <h3 className="text-lg font-bold text-slate-900 mb-1">Registration Successful</h3>
+            <p className="text-sm text-emerald-800 mb-4">{success}</p>
+            <Link href="/login" className="text-indigo-700 hover:underline font-semibold text-sm">
               Return to Login
             </Link>
-          </motion.div>
+          </div>
         )}
 
         {!success && (
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-slate-300 mb-2">Reporting Facility Name</label>
+                <label className="block text-sm font-medium text-slate-700 mb-2">Reporting Facility Name</label>
                 <div className="relative group">
                   <Hospital className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-indigo-400 transition-colors" />
                   <input
@@ -101,21 +95,21 @@ export default function RegisterPage() {
                     required
                     value={formData.facilityName}
                     onChange={(e) => setFormData({ ...formData, facilityName: e.target.value })}
-                    className="w-full bg-slate-900/50 border border-slate-700 rounded-xl py-3 pl-12 pr-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"
+                    className="w-full bg-white border border-slate-300 rounded-lg py-2.5 pl-10 pr-3.5 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
                     placeholder="e.g. Dhaka Medical College Hospital"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">Division</label>
+                <label className="block text-sm font-medium text-slate-700 mb-2">Division</label>
                 <div className="relative group">
                   <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-indigo-400 transition-colors" />
                   <select
                     required
                     value={formData.division}
                     onChange={(e) => handleDivisionChange(e.target.value)}
-                    className="w-full bg-slate-900/50 border border-slate-700 rounded-xl py-3 pl-12 pr-4 text-white appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"
+                    className="w-full bg-white border border-slate-300 rounded-lg py-2.5 pl-10 pr-3.5 text-slate-900 appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
                   >
                     <option value="" disabled className="bg-slate-900">Select Division</option>
                     {DIVISIONS.map(div => (
@@ -126,7 +120,7 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">District</label>
+                <label className="block text-sm font-medium text-slate-700 mb-2">District</label>
                 <div className="relative group">
                   <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-indigo-400 transition-colors" />
                   <select
@@ -134,7 +128,7 @@ export default function RegisterPage() {
                     value={formData.district}
                     disabled={!formData.division}
                     onChange={(e) => setFormData({ ...formData, district: e.target.value })}
-                    className="w-full bg-slate-900/50 border border-slate-700 rounded-xl py-3 pl-12 pr-4 text-white appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all disabled:opacity-50"
+                    className="w-full bg-white border border-slate-300 rounded-lg py-2.5 pl-10 pr-3.5 text-slate-900 appearance-none focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600 disabled:opacity-50"
                   >
                     <option value="" disabled className="bg-slate-900">Select District</option>
                     {formData.division && DISTRICTS_BY_DIVISION[formData.division].map(dist => (
@@ -145,7 +139,7 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">Contact Email</label>
+                <label className="block text-sm font-medium text-slate-700 mb-2">Contact Email</label>
                 <div className="relative group">
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-indigo-400 transition-colors" />
                   <input
@@ -153,14 +147,14 @@ export default function RegisterPage() {
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full bg-slate-900/50 border border-slate-700 rounded-xl py-3 pl-12 pr-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"
+                    className="w-full bg-white border border-slate-300 rounded-lg py-2.5 pl-10 pr-3.5 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
                     placeholder="admin@facility.org"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">Phone Number</label>
+                <label className="block text-sm font-medium text-slate-700 mb-2">Phone Number</label>
                 <div className="relative group">
                   <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-indigo-400 transition-colors" />
                   <input
@@ -168,14 +162,14 @@ export default function RegisterPage() {
                     required
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full bg-slate-900/50 border border-slate-700 rounded-xl py-3 pl-12 pr-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"
+                    className="w-full bg-white border border-slate-300 rounded-lg py-2.5 pl-10 pr-3.5 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
                     placeholder="+8801xxxxxxxxx"
                   />
                 </div>
               </div>
 
               <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-slate-300 mb-2">Account Password</label>
+                <label className="block text-sm font-medium text-slate-700 mb-2">Account Password</label>
                 <div className="relative group">
                   <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-indigo-400 transition-colors" />
                   <input
@@ -183,7 +177,7 @@ export default function RegisterPage() {
                     required
                     value={formData.password}
                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    className="w-full bg-slate-900/50 border border-slate-700 rounded-xl py-3 pl-12 pr-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"
+                    className="w-full bg-white border border-slate-300 rounded-lg py-2.5 pl-10 pr-3.5 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
                     placeholder="••••••••"
                   />
                 </div>
@@ -209,11 +203,11 @@ export default function RegisterPage() {
 
         <p className="text-center text-slate-500 mt-8 text-sm">
           Already have an account?{" "}
-          <Link href="/login" className="text-white hover:text-indigo-400 font-medium transition-colors">
+          <Link href="/login" className="text-indigo-700 hover:underline font-semibold">
             Sign In
           </Link>
         </p>
-      </motion.div>
+      </div>
     </div>
   );
 }

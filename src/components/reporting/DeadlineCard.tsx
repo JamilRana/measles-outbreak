@@ -222,7 +222,7 @@ export default function DeadlineCard({
             <CountdownTimer targetTime={targetTime} label="Closing In:" urgency={urgency} variant="slim" />
           )}
           {status.color === 'red' && (
-            <div className="animate-pulse flex items-center gap-1 text-[10px] font-black text-red-600 uppercase">
+            <div className="flex items-center gap-1 text-[10px] font-bold text-red-600 uppercase">
               <Timer className="w-3 h-3" />
               Action Required
             </div>

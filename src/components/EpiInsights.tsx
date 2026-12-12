@@ -176,13 +176,14 @@ export default function EpiInsights({ apiEndpoint = '/api/reports/timeseries' }:
           {rtIcons[rtStatus]}
         </div>
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest opacity-70">{t('epi.reproductionNumber')}</p>
-          <p className="text-4xl font-black mt-1 tabular-nums">{rtValue !== null ? rtValue.toFixed(2) : 'N/A'}</p>
-          <p className="text-sm font-medium mt-0.5">
+          <p className="text-xs font-bold uppercase tracking-wider opacity-80">{t('epi.reproductionNumber')}</p>
+          <p className="text-3xl font-bold mt-1 tabular-nums">{rtValue !== null ? rtValue.toFixed(2) : 'N/A'}</p>
+          <p className="text-xs font-medium mt-0.5">
             {rtStatus === 'declining' && t('epi.rtDeclining')}
             {rtStatus === 'stable' && t('epi.rtStable')}
             {rtStatus === 'growing' && t('epi.rtGrowing')}
             {rtStatus === 'unknown' && 'Insufficient data'}
+            {' · '}Daily interval ({range}d window)
           </p>
         </div>
       </div>
@@ -190,75 +191,84 @@ export default function EpiInsights({ apiEndpoint = '/api/reports/timeseries' }:
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Disease Trends */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <h4 className="text-lg font-bold text-slate-800 mb-4">{t('epi.diseaseTrends')}</h4>
+        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+          <div className="flex items-baseline justify-between mb-3">
+            <h4 className="text-base font-bold text-slate-900">{t('epi.diseaseTrends')}</h4>
+            <span className="text-[11px] font-medium text-slate-600">Daily · Last {range}d</span>
+          </div>
           <div className="h-[280px]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={formattedData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="date" stroke="#94a3b8" fontSize={10} tickLine={false} />
-                <YAxis stroke="#94a3b8" fontSize={10} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <XAxis dataKey="date" stroke="#475569" fontSize={11} tickLine={false} />
+                <YAxis stroke="#475569" fontSize={11} tickLine={false} label={{ value: 'Cases', angle: -90, position: 'insideLeft', style: { fontSize: 11, fill: '#475569' } }} />
                 <Tooltip />
                 <Legend />
-                <Line type="monotone" dataKey="suspected" stroke="#F59E0B" strokeWidth={3} dot={false} name={t('epi.suspectedCases')} />
-                <Line type="monotone" dataKey="confirmed" stroke="#6366f1" strokeWidth={3} dot={false} name={t('epi.confirmedCases')} />
+                <Line type="monotone" dataKey="suspected" stroke="#d97706" strokeWidth={2.5} dot={false} name={t('epi.suspectedCases')} />
+                <Line type="monotone" dataKey="confirmed" stroke="#4f46e5" strokeWidth={2.5} dot={false} name={t('epi.confirmedCases')} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Mortality Trend */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <h4 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-            <Skull className="w-5 h-5 text-slate-900" />
-            {t('epi.mortality')}
-          </h4>
+        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+          <div className="flex items-baseline justify-between mb-3">
+            <h4 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <Skull className="w-4 h-4 text-slate-800" />
+              {t('epi.mortality')}
+            </h4>
+            <span className="text-[11px] font-medium text-slate-600">Daily · Last {range}d</span>
+          </div>
           <div className="h-[280px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={formattedData}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#6fb1f3ff" />
-                <XAxis dataKey="date" stroke="#94a3b8" fontSize={10} tickLine={false} />
-                <YAxis stroke="#94a3b8" fontSize={10} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <XAxis dataKey="date" stroke="#475569" fontSize={11} tickLine={false} />
+                <YAxis stroke="#475569" fontSize={11} tickLine={false} label={{ value: 'Deaths', angle: -90, position: 'insideLeft', style: { fontSize: 11, fill: '#475569' } }} />
                 <Tooltip />
-                <Bar dataKey="deaths" fill="#d73a4a" radius={[4, 4, 0, 0]} name={t('epi.mortality')} />
+                <Bar dataKey="deaths" fill="#dc2626" radius={[4, 4, 0, 0]} name={t('epi.mortality')} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Growth Rate */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <h4 className="text-lg font-bold text-slate-800 mb-4">{t('epi.growthRate')}</h4>
+        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+          <div className="flex items-baseline justify-between mb-3">
+            <h4 className="text-base font-bold text-slate-900">{t('epi.growthRate')}</h4>
+            <span className="text-[11px] font-medium text-slate-600">Day-over-day % · Last {range}d</span>
+          </div>
           <div className="h-[280px]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={formattedGrowth}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="date" stroke="#94a3b8" fontSize={10} tickLine={false} />
-                <YAxis stroke="#94a3b8" fontSize={10} tickLine={false} unit="%" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <XAxis dataKey="date" stroke="#475569" fontSize={11} tickLine={false} />
+                <YAxis stroke="#475569" fontSize={11} tickLine={false} unit="%" />
                 <Tooltip formatter={(value: any) => [`${value}%`, t('epi.growthRate')]} />
-                <Line type="monotone" dataKey="growthRate" stroke="#f43f5e" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="growthRate" stroke="#e11d48" strokeWidth={2} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Moving Average */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-          <h4 className="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
-            <span className="w-1 h-5 bg-indigo-500 rounded-full"></span>
-            {t('epi.movingAverages')}
-          </h4>
+        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+          <div className="flex items-baseline justify-between mb-3">
+            <h4 className="text-base font-bold text-slate-900">{t('epi.movingAverages')}</h4>
+            <span className="text-[11px] font-medium text-slate-600">7d / 14d · Last {range}d</span>
+          </div>
           <div className="h-[280px]">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={formattedMA} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="0" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="date" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} dy={10} />
-                <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
-                <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }} />
-                <Legend verticalAlign="top" align="right" iconType="circle" wrapperStyle={{ paddingBottom: '20px', fontSize: '12px', fontWeight: 500 }} />
-                <Line type="monotone" dataKey="raw" stroke="#6366f1" strokeWidth={2} dot={false} strokeDasharray="4 4" name={t('epi.dailyCases')} animationDuration={1500} />
-                <Line type="monotone" dataKey="movingAvg" stroke="#4CAF50" strokeWidth={4} dot={false} activeDot={{ r: 6, strokeWidth: 0 }} name={t('epi.movingAverage')} animationDuration={2000} />
-                <Line type="monotone" dataKey="movingAvg14" stroke="#FFC107" strokeWidth={4} dot={false} activeDot={{ r: 6, strokeWidth: 0 }} name={t('epi.movingAverage14')} animationDuration={2000} />
+              <LineChart data={formattedMA} margin={{ top: 5, right: 5, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <XAxis dataKey="date" stroke="#475569" fontSize={11} tickLine={false} axisLine={false} dy={8} />
+                <YAxis stroke="#475569" fontSize={11} tickLine={false} axisLine={false} label={{ value: 'Confirmed', angle: -90, position: 'insideLeft', style: { fontSize: 11, fill: '#475569' } }} />
+                <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                <Legend verticalAlign="top" align="right" iconType="circle" wrapperStyle={{ paddingBottom: '12px', fontSize: '12px', fontWeight: 500 }} />
+                <Line type="monotone" dataKey="raw" stroke="#4f46e5" strokeWidth={2} dot={false} strokeDasharray="4 4" name={t('epi.dailyCases')} />
+                <Line type="monotone" dataKey="movingAvg" stroke="#059669" strokeWidth={3} dot={false} activeDot={{ r: 5, strokeWidth: 0 }} name={t('epi.movingAverage')} />
+                <Line type="monotone" dataKey="movingAvg14" stroke="#d97706" strokeWidth={3} dot={false} activeDot={{ r: 5, strokeWidth: 0 }} name={t('epi.movingAverage14')} />
               </LineChart>
             </ResponsiveContainer>
           </div>

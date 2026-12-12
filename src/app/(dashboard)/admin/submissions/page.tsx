@@ -686,6 +686,54 @@ export default function UnifiedReportingHub() {
     }
   };
 
+  const [indSyncing, setIndSyncing] = useState(false);
+  const [indSyncMsg, setIndSyncMsg] = useState("");
+  const [indSyncErr, setIndSyncErr] = useState("");
+  const [migratedCount, setMigratedCount] = useState<number | null>(null);
+  const [lastIndSyncedAt, setLastIndSyncedAt] = useState<string | null>(null);
+
+  const fetchIndSyncStatus = async () => {
+    try {
+      const res = await fetch(`/api/admin/sync-individual?outbreakId=${encodeURIComponent(selectedOutbreakId)}`);
+      if (res.ok) {
+        const data = await res.json();
+        setMigratedCount(data.migratedDistricts?.filter((m: any) => m.isActive).length ?? 0);
+        setLastIndSyncedAt(data.lastSyncedAt || null);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    fetchIndSyncStatus();
+  }, [selectedOutbreakId]);
+
+  const handleIndManualSync = async () => {
+    setIndSyncing(true);
+    setIndSyncErr("");
+    setIndSyncMsg("");
+    try {
+      const res = await fetch("/api/admin/sync-individual", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ outbreakId: selectedOutbreakId }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setIndSyncErr(data.error || "Sync failed");
+      } else {
+        setIndSyncMsg(`Synced ${data.districtsSynced} migrated districts for ${data.reportDate}`);
+        fetchIndSyncStatus();
+        fetchReports();
+      }
+    } catch {
+      setIndSyncErr("Network error while syncing Individual Surveillance API");
+    } finally {
+      setIndSyncing(false);
+    }
+  };
+
   const currentDistricts = useMemo(() => {
     if (selectedDivisions.length === 0) return Object.values(DISTRICTS_BY_DIVISION).flat().sort();
     return selectedDivisions.flatMap(div => DISTRICTS_BY_DIVISION[div] || []).sort();
@@ -695,8 +743,42 @@ export default function UnifiedReportingHub() {
     <div className="p-4 md:p-8 max-w-[1600px] mx-auto space-y-8 pb-32 bg-slate-50/50 min-h-screen">
       <Breadcrumbs />
 
+      {/* Individual Surveillance API Sync Bar */}
+      <div className="bg-white rounded-xl border border-indigo-200 shadow-xs px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <RefreshCcw className="w-4 h-4 text-indigo-600" />
+              Individual Surveillance API Sync
+            </h2>
+            {migratedCount !== null && (
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">
+                {migratedCount} active location mappings
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-slate-600">
+            Automated sync runs 08:00 AM – cutoff time from <code className="font-mono bg-slate-100 px-1 py-0.5 rounded">surveillance.dghs.gov.bd</code>.
+            {lastIndSyncedAt && (
+              <> Last synced: <span className="font-semibold text-slate-800">{new Date(lastIndSyncedAt).toLocaleString()}</span></>
+            )}
+          </p>
+          {indSyncMsg && <p className="text-xs font-semibold text-emerald-700">{indSyncMsg}</p>}
+          {indSyncErr && <p className="text-xs font-semibold text-rose-700">{indSyncErr}</p>}
+        </div>
+        <button
+          type="button"
+          onClick={handleIndManualSync}
+          disabled={indSyncing}
+          className="bg-indigo-700 hover:bg-indigo-800 text-white font-semibold text-xs py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50 shrink-0"
+        >
+          <RefreshCcw className={`w-4 h-4 ${indSyncing ? "animate-spin" : ""}`} />
+          {indSyncing ? "Syncing..." : "Sync Individual Data Now"}
+        </button>
+      </div>
+
       {/* Dynamic Hero Header */}
-      {/* <div className="relative group overflow-hidden bg-white p-10 rounded-[2.5rem] border border-slate-200 shadow-sm">
+      {/* <div className="relative group overflow-hidden bg-white p-10 rounded-xl border border-slate-200 shadow-sm">
         <div className="absolute top-0 right-0 p-10 opacity-[0.03] scale-150 rotate-12 transition-transform group-hover:scale-110">
           <Layers className="w-64 h-64" />
         </div>
@@ -779,7 +861,7 @@ export default function UnifiedReportingHub() {
                    setMetricFilter(prev => prev === stat.key ? 'all' : stat.key as any);
                  }
                }}
-               className={`bg-white p-7 rounded-[2rem] border transition-all relative group cursor-pointer ${
+               className={`bg-white p-7 rounded-xl border transition-all relative group cursor-pointer ${
                  stat.key && metricFilter === stat.key ? 'ring-4 ring-indigo-500/20 border-indigo-500 shadow-lg' : 'border-slate-200 shadow-sm hover:shadow-md'
                }`}
              >
@@ -903,7 +985,7 @@ export default function UnifiedReportingHub() {
       <div className="grid grid-cols-1 xl:grid-cols-4 gap-8 items-start">
         {/* Unified Sidebar Filters */}
         <div className="xl:col-span-1 space-y-6">
-          <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm space-y-8 sticky top-8">
+          <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm space-y-8 sticky top-8">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-indigo-50 rounded-xl"><Filter className="w-5 h-5 text-indigo-600" /></div>
@@ -979,7 +1061,7 @@ export default function UnifiedReportingHub() {
 
         {/* Results Console */}
         <div className="xl:col-span-3">
-          <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm min-h-[700px] flex flex-col overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm min-h-[700px] flex flex-col overflow-hidden">
             <div className="px-10 py-8 border-b border-slate-100 bg-white sticky top-0 z-20 flex items-center justify-between">
               <div className="flex items-center gap-5">
                 <div className="w-12 h-12 bg-slate-900 rounded-[1.25rem] flex items-center justify-center text-white shadow-xl ring-4 ring-slate-100">
@@ -1053,7 +1135,7 @@ export default function UnifiedReportingHub() {
                       <p className="text-slate-400 max-w-sm mx-auto font-medium">All monitored facilities have maintained perfect reporting synchronization in this period.</p>
                     </div>
                   ) : gapAnalysis.map((f: any) => (
-                    <div key={f.id} className="bg-white border border-slate-100 rounded-[2rem] p-8 shadow-sm hover:border-indigo-300 transition-all group flex flex-col">
+                    <div key={f.id} className="bg-white border border-slate-100 rounded-xl p-8 shadow-sm hover:border-indigo-300 transition-all group flex flex-col">
                       <div className="flex items-start justify-between mb-6">
                         <div className="flex items-center gap-4">
                           <div className="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center ring-4 ring-indigo-50/50">
@@ -1106,7 +1188,7 @@ export default function UnifiedReportingHub() {
               ) : (
                 <table className={`w-full text-left border-collapse ${dynamicFields.length > 5 ? 'min-w-[1500px]' : 'min-w-[1100px]'}`}>
                   <thead className="sticky top-0 z-40 bg-white shadow-sm">
-                    <tr className="bg-slate-50/50 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">
+                    <tr className="bg-slate-50/50 text-[10px] font-black text-slate-400 uppercase tracking-wider">
                       <th className="px-10 py-6 border-b border-slate-100 text-left w-[350px] sticky left-0 z-50 bg-slate-50 scroll-gpu">Health Facility</th>
 
                       {/* Dynamic Headers */}
@@ -1340,7 +1422,7 @@ export default function UnifiedReportingHub() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               onClick={e => e.stopPropagation()}
-              className="bg-white rounded-[2.5rem] w-full max-w-2xl shadow-2xl border border-slate-200 overflow-hidden"
+              className="bg-white rounded-xl w-full max-w-2xl shadow-2xl border border-slate-200 overflow-hidden"
             >
               <div className="px-10 py-8 border-b border-slate-100 flex items-center justify-between">
                 <div>
@@ -1599,14 +1681,14 @@ function ReportEntryModal({ mode, item, outbreakId, selectedDate, dynamicFields,
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.9, y: 20 }}
-        className="bg-white rounded-[3rem] w-full max-w-2xl shadow-3xl border border-white/20 overflow-hidden"
+        className="bg-white rounded-xl w-full max-w-2xl shadow-3xl border border-white/20 overflow-hidden"
       >
         <div className="px-10 py-10 border-b border-slate-100 flex items-center justify-between bg-white relative">
           <div>
             <h3 className="text-3xl font-black text-slate-900 tracking-tighter">
               {mode === 'EDIT' ? 'Modify Snapshot' : 'Field Entry'}
             </h3>
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mt-2 flex items-center gap-2">
+            <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mt-2 flex items-center gap-2">
               <Building2 className="w-3 h-3 text-indigo-500" />
               {facility.facilityName}
             </p>

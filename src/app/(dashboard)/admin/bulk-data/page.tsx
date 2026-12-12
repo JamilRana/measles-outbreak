@@ -443,7 +443,7 @@ function SingleEntryPanel({
               <Database className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-lg font-black text-slate-800 tracking-tight">Dynamic Intelligent Form</h4>
+              <h4 className="text-lg font-bold text-slate-800 tracking-tight">Outbreak Report Form</h4>
               <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Loading fields based on {outbreaks.find(o => o.id === selectedOutbreakId)?.name}</p>
             </div>
           </div>
@@ -455,7 +455,7 @@ function SingleEntryPanel({
           />
         </div>
       ) : (
-        <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-[2rem] p-12 text-center mt-6">
+        <div className="bg-slate-50 border-2 border-dashed border-slate-200 rounded-xl p-10 text-center mt-6">
           <div className="w-16 h-16 bg-white rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-sm border border-slate-100">
             <Database className="w-8 h-8 text-slate-300" />
           </div>

@@ -4,8 +4,8 @@ import { useState, useEffect } from "react";
 import { signIn, useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { TrendingUp, Mail, Lock, AlertCircle, CheckCircle2, ArrowRight, Building2 } from "lucide-react";
-import { motion } from "motion/react";
+import Image from "next/image";
+import { Mail, Lock, AlertCircle, CheckCircle2, ArrowRight, Building2 } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -54,30 +54,24 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0f172a] selection:bg-indigo-500/30">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(79,70,229,0.1),transparent_50%)]" />
-      
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-md p-8 relative z-10"
-      >
-        <div className="text-center mb-10">
-          <div className="inline-flex p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 mb-4 shadow-2xl shadow-indigo-500/20">
-            <TrendingUp className="w-8 h-8 text-indigo-400" />
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-10">
+      <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-sm p-6 sm:p-8">
+        <div className="text-center mb-6">
+          <div className="inline-flex p-2 rounded-xl bg-slate-50 border border-slate-200 mb-3">
+            <Image src="/logo_mohfw.png" alt="MOHFW" width={40} height={40} className="object-contain" />
           </div>
-          <h1 className="text-3xl font-bold text-white tracking-tight">Welcome Back</h1>
-          <p className="text-slate-400 mt-2">Sign in to monitor outbreak data</p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Sign In</h1>
+          <p className="text-sm text-slate-600 mt-1">Outbreak Monitoring &amp; Reporting Platform</p>
         </div>
 
-        <div className="flex rounded-xl bg-slate-900/50 p-1 mb-6 border border-slate-700">
+        <div className="flex rounded-lg bg-slate-100 p-1 mb-6 border border-slate-200">
           <button
             type="button"
             onClick={() => setLoginType("local")}
-            className={`flex-1 py-2.5 text-sm font-medium rounded-lg transition-all ${
+            className={`flex-1 py-2 text-sm font-semibold rounded-md transition-colors ${
               loginType === "local"
-                ? "bg-indigo-600 text-white shadow-lg"
-                : "text-slate-400 hover:text-white"
+                ? "bg-white text-slate-900 shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <span className="flex items-center justify-center gap-2">
@@ -88,10 +82,10 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => setLoginType("hrm")}
-            className={`flex-1 py-2.5 text-sm font-medium rounded-lg transition-all ${
+            className={`flex-1 py-2 text-sm font-semibold rounded-md transition-colors ${
               loginType === "hrm"
-                ? "bg-indigo-600 text-white shadow-lg"
-                : "text-slate-400 hover:text-white"
+                ? "bg-white text-slate-900 shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <span className="flex items-center justify-center gap-2">
@@ -102,37 +96,37 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-start gap-3 text-red-400 text-sm">
-            <AlertCircle className="w-5 h-5 flex-shrink-0" />
+          <div className="mb-5 p-3.5 bg-rose-50 border border-rose-200 rounded-lg flex items-start gap-2.5 text-rose-800 text-sm">
+            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
             <p>{error}</p>
-          </motion.div>
+          </div>
         )}
 
         {urlError && (
-          <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-start gap-3 text-red-400 text-sm">
-            <AlertCircle className="w-5 h-5 flex-shrink-0" />
+          <div className="mb-5 p-3.5 bg-rose-50 border border-rose-200 rounded-lg flex items-start gap-2.5 text-rose-800 text-sm">
+            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
             <p>Authentication error: {urlError}</p>
-          </motion.div>
+          </div>
         )}
 
         {successMessage && (
-          <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-start gap-3 text-emerald-400 text-sm">
-            <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
+          <div className="mb-5 p-3.5 bg-emerald-50 border border-emerald-200 rounded-lg flex items-start gap-2.5 text-emerald-800 text-sm">
+            <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" />
             <p>{successMessage}</p>
-          </motion.div>
+          </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">Email Address</label>
-            <div className="relative group">
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-indigo-400 transition-colors" />
+            <label className="block text-sm font-semibold text-slate-700 mb-1.5">Email Address</label>
+            <div className="relative">
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-slate-900/50 border border-slate-700 rounded-xl py-3 pl-12 pr-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"
+                className="w-full bg-white border border-slate-300 rounded-lg py-2.5 pl-10 pr-3.5 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
                 placeholder="name@facility.org"
               />
             </div>
@@ -140,20 +134,20 @@ export default function LoginPage() {
 
           {loginType === "local" && (
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-sm font-medium text-slate-300">Password</label>
-                <Link href="/forgot-password" className="text-xs text-indigo-400 hover:text-indigo-300 transition-colors">
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-sm font-semibold text-slate-700">Password</label>
+                <Link href="/forgot-password" className="text-xs font-medium text-indigo-700 hover:underline">
                   Forgot password?
                 </Link>
               </div>
-              <div className="relative group">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-indigo-400 transition-colors" />
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-slate-900/50 border border-slate-700 rounded-xl py-3 pl-12 pr-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"
+                  className="w-full bg-white border border-slate-300 rounded-lg py-2.5 pl-10 pr-3.5 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
                   placeholder="••••••••"
                 />
               </div>
@@ -162,14 +156,14 @@ export default function LoginPage() {
 
           {loginType === "hrm" && (
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">Password (HRM)</label>
-              <div className="relative group">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500 group-focus-within:text-indigo-400 transition-colors" />
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Password (HRM)</label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-slate-900/50 border border-slate-700 rounded-xl py-3 pl-12 pr-4 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"
+                  className="w-full bg-white border border-slate-300 rounded-lg py-2.5 pl-10 pr-3.5 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600"
                   placeholder="••••••••"
                 />
               </div>
@@ -179,28 +173,28 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-indigo-600/20 transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2 group"
+            className="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-semibold py-2.5 rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-indigo-700"
           >
             {loading ? (
               <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
             ) : (
               <>
                 Sign In
-                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-4 h-4" />
               </>
             )}
           </button>
         </form>
 
         {loginType === "local" && (
-          <p className="text-center text-slate-500 mt-8 text-sm">
+          <p className="text-center text-slate-600 mt-6 text-sm">
             Don&apos;t have an account?{" "}
-            <Link href="/register" className="text-white hover:text-indigo-400 font-medium transition-colors">
+            <Link href="/register" className="text-indigo-700 hover:underline font-semibold">
               Register your facility
             </Link>
           </p>
         )}
-      </motion.div>
+      </div>
     </div>
   );
 }

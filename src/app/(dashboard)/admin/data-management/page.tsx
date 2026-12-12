@@ -129,7 +129,7 @@ export default function DataManagementPage() {
 
       <div className="grid grid-cols-1 gap-8">
         {/* Daily Clean Section */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="px-8 py-6 bg-slate-50 border-b border-slate-100">
             <h3 className="text-xl font-bold text-slate-800 flex items-center gap-2">
               <Calendar className="w-5 h-5 text-indigo-500" /> Delete Reports by Date
@@ -161,7 +161,7 @@ export default function DataManagementPage() {
         </div>
 
         {/* Report List Section */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="px-8 py-6 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
             <h3 className="text-xl font-bold text-slate-800 flex items-center gap-2">
               <FileText className="w-5 h-5 text-indigo-500" /> Active Reports for {date}
@@ -225,7 +225,7 @@ export default function DataManagementPage() {
         </div>
 
         {/* Global Reset Section */}
-        <div className="bg-white rounded-3xl border-2 border-rose-100 shadow-sm overflow-hidden relative group">
+        <div className="bg-white rounded-xl border-2 border-rose-100 shadow-sm overflow-hidden relative group">
           <div className="px-8 py-6 bg-rose-50 border-b border-rose-100">
             <h3 className="text-xl font-bold text-rose-800 flex items-center gap-2">
               <AlertTriangle className="w-5 h-5" /> Global Data Reset
@@ -238,7 +238,7 @@ export default function DataManagementPage() {
                </div>
                <div>
                   <p className="text-slate-600 leading-relaxed font-medium">
-                    Resetting the system will permanently delete <strong>ALL</strong> historical measles outbreak reports across all divisions and facilities. Use this only for year-end maintenance or system initialization.
+                    Resetting the system will permanently delete <strong>ALL</strong> historical outbreak reports across all divisions and facilities. Use this only for year-end maintenance or system initialization.
                   </p>
                </div>
             </div>

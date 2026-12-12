@@ -61,6 +61,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid or inactive facility" }, { status: 400 });
     }
 
+    if (
+      facility.reportingSource === "INDIVIDUAL_API" &&
+      (!facility.migratedAt || reportDate >= facility.migratedAt)
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "This facility has been migrated to the Individual Surveillance System and is no longer required to submit daily aggregate reports.",
+        },
+        { status: 403 }
+      );
+    }
+
     // 2. Validation: Submission Window Check - simplified check
     const outbreak = await prisma.outbreak.findUnique({
       where: { id: targetOutbreakId },

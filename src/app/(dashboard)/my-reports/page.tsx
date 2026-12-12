@@ -158,69 +158,69 @@ export default function MyReportsPage() {
     <div className="p-8 max-w-7xl mx-auto space-y-8 pb-16">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight uppercase">
-            My Reports <span className="text-slate-400 font-medium lowercase">/ আমার প্রতিবেদন</span>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+            My Reports <span className="text-slate-600 font-medium">/ আমার প্রতিবেদন</span>
           </h1>
-          <p className="text-slate-500 mt-1 font-medium">
+          <p className="text-sm text-slate-600 mt-1">
             Submitted daily reports for {session?.user?.facilityName}
           </p>
         </div>
         <div className="flex flex-col items-end gap-2">
-          <div className="bg-slate-100 px-4 py-2 rounded-xl border border-slate-200 flex flex-col items-end shadow-sm">
-            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Last sync: {lastSync || '--:--'}</span>
+          <div className="bg-slate-100 px-3.5 py-2 rounded-lg border border-slate-200 flex flex-col items-end">
+            <span className="text-xs font-medium text-slate-700">Last sync: {lastSync || '--:--'}</span>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <motion.div whileHover={{ y: -5 }} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center border border-amber-100">
-              <Users className="w-5 h-5 text-amber-600" />
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-9 h-9 bg-amber-50 rounded-lg flex items-center justify-center border border-amber-200">
+              <Users className="w-4 h-4 text-amber-700" />
             </div>
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Suspected (24h)</span>
+            <span className="text-xs font-semibold text-slate-700">Suspected (24h)</span>
           </div>
-          <p className="text-3xl font-black text-slate-800">{totals.suspected24h}</p>
-        </motion.div>
-        <motion.div whileHover={{ y: -5 }} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 bg-rose-50 rounded-xl flex items-center justify-center border border-rose-100">
-              <ActivitySquare className="w-5 h-5 text-rose-600" />
+          <p className="text-3xl font-bold text-slate-900 font-mono tabular-nums">{totals.suspected24h}</p>
+        </div>
+        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-9 h-9 bg-rose-50 rounded-lg flex items-center justify-center border border-rose-200">
+              <ActivitySquare className="w-4 h-4 text-rose-700" />
             </div>
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Confirmed (24h)</span>
+            <span className="text-xs font-semibold text-slate-700">Confirmed (24h)</span>
           </div>
-          <p className="text-3xl font-black text-slate-800">{totals.confirmed24h}</p>
-          <p className="text-xs font-bold text-slate-400 mt-1">{indicators.confirmationRate.toFixed(1)}% confirmation rate</p>
-        </motion.div>
-        <motion.div whileHover={{ y: -5 }} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 bg-slate-800 rounded-xl flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-white" />
+          <p className="text-3xl font-bold text-slate-900 font-mono tabular-nums">{totals.confirmed24h}</p>
+          <p className="text-xs font-medium text-slate-600 mt-1">{indicators.confirmationRate.toFixed(1)}% (Confirmed / Suspected)</p>
+        </div>
+        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-9 h-9 bg-slate-800 rounded-lg flex items-center justify-center">
+              <TrendingUp className="w-4 h-4 text-white" />
             </div>
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Deaths (24h)</span>
+            <span className="text-xs font-semibold text-slate-700">Deaths (24h)</span>
           </div>
-          <p className="text-3xl font-black text-slate-800">{totals.deaths24h}</p>
-          <p className="text-xs font-bold text-slate-400 mt-1">CFR: {indicators.cfr.toFixed(2)}%</p>
-        </motion.div>
-        <motion.div whileHover={{ y: -5 }} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center border border-blue-100">
-              <ActivitySquare className="w-5 h-5 text-blue-600" />
+          <p className="text-3xl font-bold text-slate-900 font-mono tabular-nums">{totals.deaths24h}</p>
+          <p className="text-xs font-medium text-slate-600 mt-1">CFR: {indicators.cfr.toFixed(2)}% (Deaths / Cases)</p>
+        </div>
+        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-9 h-9 bg-blue-50 rounded-lg flex items-center justify-center border border-blue-200">
+              <ActivitySquare className="w-4 h-4 text-blue-700" />
             </div>
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Total Submissions</span>
+            <span className="text-xs font-semibold text-slate-700">Total Submissions</span>
           </div>
-          <p className="text-3xl font-black text-slate-800">{totals.totalReports}</p>
-        </motion.div>
+          <p className="text-3xl font-bold text-slate-900 font-mono tabular-nums">{totals.totalReports}</p>
+        </div>
       </div>
 
-      <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
-        <h3 className="text-xl font-black text-slate-800 tracking-tight mb-6">Monthly Trends</h3>
+      <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
+        <h3 className="text-lg font-bold text-slate-900 mb-4">Monthly Trends</h3>
         <div className="h-[250px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={monthlyData}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-              <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11, fontWeight: 'bold'}} />
-              <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11, fontWeight: 'bold'}} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+              <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#475569', fontSize: 11, fontWeight: 'bold'}} />
+              <YAxis axisLine={false} tickLine={false} tick={{fill: '#475569', fontSize: 11, fontWeight: 'bold'}} />
               <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }} />
               <Bar dataKey="suspected" name="Suspected" fill="#F59E0B" radius={[4, 4, 0, 0]} />
               <Bar dataKey="confirmed" name="Confirmed" fill="#EF4444" radius={[4, 4, 0, 0]} />
@@ -260,7 +260,7 @@ export default function MyReportsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left">
             <thead>
-              <tr className="bg-slate-50 text-slate-400 uppercase text-[10px] font-black tracking-widest border-b border-slate-100">
+              <tr className="bg-slate-50 text-slate-600 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
                 <th className="px-6 py-4">Date</th>
                 <th className="px-6 py-4">Suspected (24h)</th>
                 <th className="px-6 py-4">Confirmed (24h)</th>
@@ -291,7 +291,7 @@ export default function MyReportsPage() {
         </div>
         {totalPages > 1 && (
           <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between">
-            <div className="text-xs font-bold text-slate-400">
+            <div className="text-xs font-semibold text-slate-600">
               Showing {((currentPage - 1) * itemsPerPage) + 1}-{Math.min(currentPage * itemsPerPage, filteredReports.length)} of {filteredReports.length}
             </div>
             <div className="flex items-center gap-2">

@@ -5,9 +5,13 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const division = searchParams.get("division");
   const district = searchParams.get("district");
+  const includeMigrated = searchParams.get("includeMigrated") === "true";
 
   try {
     const where: any = { isActive: true };
+    if (!includeMigrated) {
+      where.reportingSource = "AGGREGATE";
+    }
     if (division) where.division = division;
     if (district) where.district = district;
 

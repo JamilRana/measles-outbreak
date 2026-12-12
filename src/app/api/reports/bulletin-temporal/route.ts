@@ -22,18 +22,41 @@ export async function GET(req: NextRequest) {
 
     const end = to ? new Date(new Date(to).getTime() + 86400000 - 1) : new Date();
 
-    const reports = await prisma.report.findMany({
-      where: {
-        outbreakId,
-        status: { in: isAdmin ? [ReportStatus.PUBLISHED, ReportStatus.SUBMITTED] : [ReportStatus.PUBLISHED] },
-        periodStart: { lte: end }
-      },
-      select: {
-        facilityId: true,
-        periodStart: true,
-        dataSnapshot: true
-      }
-    });
+    const [reports, externalReports, migratedDistricts] = await Promise.all([
+      prisma.report.findMany({
+        where: {
+          outbreakId,
+          status: { in: isAdmin ? [ReportStatus.PUBLISHED, ReportStatus.SUBMITTED] : [ReportStatus.PUBLISHED] },
+          periodStart: { lte: end }
+        },
+        select: {
+          facilityId: true,
+          periodStart: true,
+          dataSnapshot: true,
+          facility: {
+            select: {
+              reportingSource: true,
+              migratedAt: true,
+            }
+          }
+        }
+      }),
+      prisma.externalDailyReport.findMany({
+        where: {
+          outbreakId,
+          reportDate: { lte: end },
+        },
+      }),
+      prisma.migratedDistrict.findMany({
+        where: { isActive: true },
+        select: { district: true, cutoverDate: true },
+      }),
+    ]);
+
+    const cutoverByDistrict = new Map<string, string>();
+    for (const m of migratedDistricts) {
+      cutoverByDistrict.set(m.district, m.cutoverDate.toISOString().split('T')[0]);
+    }
 
     const dailyStats: Record<string, any> = {};
 
@@ -42,6 +65,10 @@ export async function GET(req: NextRequest) {
       if (!snap) return;
 
       const dateKey = r.periodStart.toISOString().split('T')[0];
+      if (r.facility?.reportingSource === 'INDIVIDUAL_API') {
+        const migDate = r.facility.migratedAt?.toISOString().split('T')[0];
+        if (!migDate || dateKey >= migDate) return;
+      }
 
       if (!dailyStats[dateKey]) {
         dailyStats[dateKey] = {
@@ -61,6 +88,31 @@ export async function GET(req: NextRequest) {
       dailyStats[dateKey].recovered24h += (Number(snap.discharged24h || snap.recovered24h) || 0);
       dailyStats[dateKey].suspectedDeath24h += (Number(snap.suspectedDeath24h) || 0);
       dailyStats[dateKey].confirmedDeath24h += (Number(snap.confirmedDeath24h) || 0);
+    });
+
+    externalReports.forEach(e => {
+      const dateKey = e.reportDate.toISOString().split('T')[0];
+      const cutover = cutoverByDistrict.get(e.district);
+      if (!cutover || dateKey < cutover) return;
+
+      if (!dailyStats[dateKey]) {
+        dailyStats[dateKey] = {
+          date: dateKey,
+          suspected24h: 0,
+          confirmed24h: 0,
+          admitted24h: 0,
+          recovered24h: 0,
+          suspectedDeath24h: 0,
+          confirmedDeath24h: 0
+        };
+      }
+
+      dailyStats[dateKey].suspected24h += e.suspected24h;
+      dailyStats[dateKey].confirmed24h += e.confirmed24h;
+      dailyStats[dateKey].admitted24h += e.admitted24h;
+      dailyStats[dateKey].recovered24h += e.discharged24h;
+      dailyStats[dateKey].suspectedDeath24h += e.suspectedDeath24h;
+      dailyStats[dateKey].confirmedDeath24h += e.confirmedDeath24h;
     });
 
     // Sort Descending and Calculate Cumulatives

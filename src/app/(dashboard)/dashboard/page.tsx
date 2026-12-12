@@ -14,7 +14,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Activity,
-  Zap,
   Table as TableIcon,
   Search,
   PlusSquare,
@@ -36,9 +35,7 @@ import {
   RefreshCw,
   ArrowUpRight,
   RotateCcw,
-  Sparkles,
   Layers,
-  Compass,
   Building2,
   AlertTriangle,
 } from "lucide-react";
@@ -117,10 +114,41 @@ const toBnNumSafe = (n: number | string | null | undefined, i18n: any) => {
   return num.toLocaleString("en-US");
 };
 
-// Modern Executive KPI Card - Minimalist (Clean Title & Big Value)
+// Unified Severity Scale (based on CFR and mortality burden, never colour alone)
+function getSeverityLevel(deaths: number, cases: number, isBn: boolean) {
+  const cfr = cases > 0 ? (deaths / cases) * 100 : 0;
+  if (deaths >= 5 || cfr >= 2) {
+    return {
+      label: isBn ? "জরুরি" : "Critical",
+      className: "bg-rose-50 text-rose-800 border-rose-300",
+    };
+  }
+  if (deaths > 0 || cases >= 50) {
+    return {
+      label: isBn ? "সতর্কতা" : "Elevated",
+      className: "bg-amber-50 text-amber-800 border-amber-300",
+    };
+  }
+  if (cases > 0) {
+    return {
+      label: isBn ? "সক্রিয়" : "Active",
+      className: "bg-slate-100 text-slate-700 border-slate-300",
+    };
+  }
+  return {
+    label: isBn ? "শূন্য" : "Zero",
+    className: "bg-slate-50 text-slate-600 border-slate-200",
+  };
+}
+
+// Clinical KPI Card: distinguishes "not yet loaded", "no report / pending", and "0 reported"
 interface ModernKPICardProps {
   title: string;
   value: string;
+  subtitle?: string;
+  isLoading?: boolean;
+  isNoReport?: boolean;
+  noReportLabel?: string;
   icon: React.ReactNode;
   accentColor: string;
 }
@@ -128,41 +156,57 @@ interface ModernKPICardProps {
 function ModernKPICard({
   title,
   value,
+  subtitle,
+  isLoading,
+  isNoReport,
+  noReportLabel,
   icon,
   accentColor,
 }: ModernKPICardProps) {
   return (
-    <motion.div
-      whileHover={{ y: -3, transition: { duration: 0.15 } }}
-      className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-xs hover:shadow-md transition-all relative overflow-hidden group flex flex-col justify-between"
-    >
-      {/* Top accent bar */}
+    <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs relative overflow-hidden flex flex-col justify-between">
       <div
-        className="absolute top-0 left-0 right-0 h-1.5 transition-all group-hover:h-2"
+        className="absolute top-0 left-0 right-0 h-1"
         style={{ backgroundColor: accentColor }}
       />
 
-      <div className="flex items-center justify-between mb-3.5 pt-1">
+      <div className="flex items-center justify-between gap-2 mb-2 pt-0.5">
+        <p className="text-xs font-semibold text-slate-700 leading-snug">
+          {title}
+        </p>
         <div
-          className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-110"
+          className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
           style={{
-            backgroundColor: `${accentColor}18`,
+            backgroundColor: `${accentColor}15`,
             color: accentColor,
           }}
         >
-          {React.cloneElement(icon as React.ReactElement<any>, { className: "w-5 h-5" })}
+          {React.cloneElement(icon as React.ReactElement<any>, { className: "w-4 h-4" })}
         </div>
       </div>
 
       <div>
-        <p className="text-xs sm:text-[13px] font-bold text-slate-600 mb-1 leading-snug">
-          {title}
-        </p>
-        <h4 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-mono">
-          {value}
-        </h4>
+        {isLoading ? (
+          <div className="h-8 w-20 bg-slate-100 animate-pulse rounded" aria-label="Loading" />
+        ) : isNoReport ? (
+          <>
+            <p className="text-2xl font-bold text-slate-500 font-mono leading-tight">—</p>
+            <p className="text-[11px] font-medium text-slate-600 mt-0.5">
+              {noReportLabel}
+            </p>
+          </>
+        ) : (
+          <>
+            <h4 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight font-mono tabular-nums">
+              {value}
+            </h4>
+            {subtitle && (
+              <p className="text-[11px] font-medium text-slate-600 mt-0.5">{subtitle}</p>
+            )}
+          </>
+        )}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -325,7 +369,7 @@ export default function DashboardPage() {
   // Fetch facilities for the selected district
   useEffect(() => {
     if (selectedDistrict) {
-      fetch(`/api/facilities?district=${selectedDistrict}`)
+      fetch(`/api/facilities?district=${encodeURIComponent(selectedDistrict)}&includeMigrated=true`)
         .then(res => res.json())
         .then(data => {
           if (Array.isArray(data)) {
@@ -379,9 +423,13 @@ export default function DashboardPage() {
       const fac = facilities.find(f => f.value === selectedFacilityId);
       items = fac ? [fac.label] : [];
     } else if (selectedDistrict) {
-      items = facilities
-        .filter(f => f.value !== "")
-        .map(f => f.label);
+      items = Array.from(
+        new Set([
+          ...facilities.filter(f => f.value !== "").map(f => f.label),
+          ...Object.keys(breakdown),
+          ...Object.keys(cumBreakdown),
+        ])
+      );
     }
 
     return items.map((item) => {
@@ -598,7 +646,7 @@ export default function DashboardPage() {
           >
             <div className="bg-white/90 p-6 rounded-3xl border border-slate-200 shadow-2xl flex flex-col items-center gap-3">
               <div className="w-10 h-10 border-4 border-slate-200 border-t-indigo-600 rounded-full animate-spin" />
-              <p className="text-xs font-black text-slate-800 uppercase tracking-widest animate-pulse">
+              <p className="text-xs font-semibold text-slate-700">
                 Syncing National Surveillance...
               </p>
             </div>
@@ -606,61 +654,59 @@ export default function DashboardPage() {
         )}
       </AnimatePresence>
 
-      {/* 1. EXECUTIVE COMMAND HEADER */}
-      <header className="relative overflow-hidden rounded-[2.5rem] border border-slate-800 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white shadow-2xl">
-        {/* Subtle grid backdrop */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b0f_1px,transparent_1px),linear-gradient(to_bottom,#1e293b0f_1px,transparent_1px)] bg-[size:2rem_2rem] pointer-events-none" />
-
-        <div className="relative z-10 px-6 sm:px-8 lg:px-10 py-6 sm:py-8 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+      {/* 1. OPERATIONAL HEADER */}
+      <header className="rounded-xl border border-slate-200 bg-white text-slate-900 shadow-xs">
+        <div className="px-4 sm:px-6 py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           {/* Left: Branding & Outbreak Title */}
-          <div className="flex items-center gap-5 sm:gap-6">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center p-2.5 backdrop-blur-md shadow-inner shrink-0">
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center p-1.5 shrink-0">
               <Image
                 src="/logo_mohfw.png"
                 alt="MOHFW"
-                width={56}
-                height={56}
-                className="object-contain brightness-110 drop-shadow-md"
+                width={44}
+                height={44}
+                className="object-contain"
               />
             </div>
 
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-1">
-                <span className="text-[10px] font-black uppercase tracking-[0.25em] text-indigo-400">
-                  {i18n.language === "bn" ? "ডিজিএইচএস জাতীয় ডিসিজ সার্ভিল্যান্স " : "DGHS National Disease Surveillance"}
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 mb-0.5">
+                <span className="font-semibold text-indigo-700">
+                  {i18n.language === "bn" ? "ডিজিএইচএস জাতীয় রোগ নজরদারি" : "DGHS National Disease Surveillance"}
                 </span>
-                <span className="inline-block w-1 h-1 rounded-full bg-slate-600" />
-                <span className="text-[10px] font-mono font-medium text-slate-400">
+                <span aria-hidden="true">·</span>
+                <span className="font-mono">
                   {viewMode === "today"
-                    ? (i18n.language === "bn" ? `লাইভ তারিখ: ${formatDateDisplay(filterDate, i18n)}` : `Live Date: ${filterDate}`)
-                    : (i18n.language === "bn" ? "প্রাদুর্ভাব সময়সীমা" : "Cumulative Outbreak Timeline")}
+                    ? (i18n.language === "bn" ? `তারিখ: ${formatDateDisplay(filterDate, i18n)}` : `Period: ${filterDate}`)
+                    : (i18n.language === "bn"
+                      ? `সময়সীমা: ${formatDateDisplay(dateRange.from, i18n)} – ${formatDateDisplay(dateRange.to, i18n)}`
+                      : `Period: ${dateRange.from || "Start"} to ${dateRange.to || "Latest"}`)}
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white flex items-center gap-3">
-                {config?.outbreak?.name || (i18n.language === "bn" ? "হাম প্রাদুর্ভাব নজরদারি" : "Measles Outbreak Surveillance")}
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                {config?.outbreak?.name || (i18n.language === "bn" ? "প্রাদুর্ভাব নজরদারি ড্যাশবোর্ড" : "Outbreak Surveillance Dashboard")}
               </h1>
 
               {/* Geographic Breadcrumbs */}
-              <div className="flex items-center gap-1.5 mt-2 text-xs font-semibold text-slate-400">
-                <Compass className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+              <nav aria-label="Geographic scope" className="flex flex-wrap items-center gap-1.5 mt-1 text-xs font-medium text-slate-600">
                 <button
                   type="button"
                   onClick={handleClearAllFilters}
-                  className="hover:text-white transition-colors underline decoration-slate-600 underline-offset-4"
+                  className="hover:text-indigo-700 underline decoration-slate-300 underline-offset-4 focus-visible:outline-2 focus-visible:outline-indigo-600 rounded"
                 >
-                  {i18n.language === "bn" ? "বাংলাদেশ জাতীয়" : "Bangladesh National"}
+                  {i18n.language === "bn" ? "বাংলাদেশ জাতীয়" : "Bangladesh National"}
                 </button>
                 {selectedDivision && (
                   <>
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
                     <button
                       type="button"
                       onClick={() => {
                         setSelectedDistrict(null);
                         setSelectedFacilityId(null);
                       }}
-                      className="hover:text-white transition-colors underline decoration-slate-600 underline-offset-4 text-slate-300"
+                      className="hover:text-indigo-700 underline decoration-slate-300 underline-offset-4 focus-visible:outline-2 focus-visible:outline-indigo-600 rounded"
                     >
                       {selectedDivision} {i18n.language === "bn" ? "বিভাগ" : "Division"}
                     </button>
@@ -668,59 +714,55 @@ export default function DashboardPage() {
                 )}
                 {selectedDistrict && (
                   <>
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-                    <span className="text-indigo-400 font-bold">{selectedDistrict} {i18n.language === "bn" ? "জেলা" : "District"}</span>
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                    <span className="text-indigo-700 font-semibold">{selectedDistrict} {i18n.language === "bn" ? "জেলা" : "District"}</span>
                   </>
                 )}
                 {selectedFacilityId && (
                   <>
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-                    <span className="text-emerald-400 font-bold">{i18n.language === "bn" ? "প্রতিষ্ঠান নির্বাচিত" : "Facility Selected"}</span>
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                    <span className="text-emerald-700 font-semibold">{i18n.language === "bn" ? "নির্বাচিত প্রতিষ্ঠান" : "Selected Facility"}</span>
                   </>
                 )}
-              </div>
+              </nav>
             </div>
           </div>
 
           {/* Right: Operational Status Badges & Quick Actions */}
-          <div className="flex flex-wrap items-center gap-3 sm:gap-4 self-start xl:self-center">
-            {/* Publication Status Pill */}
+          <div className="flex flex-wrap items-center gap-2.5 self-start xl:self-center">
             <div
-              className={`flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border transition-all text-xs font-bold ${publicationStatus === "VERIFIED"
-                ? "bg-emerald-950/60 border-emerald-500/40 text-emerald-300"
-                : "bg-amber-950/60 border-amber-500/40 text-amber-300 animate-pulse"
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold ${publicationStatus === "VERIFIED"
+                ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                : "bg-amber-50 border-amber-200 text-amber-800"
                 }`}
             >
               {publicationStatus === "VERIFIED" ? (
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
               ) : (
-                <Clock className="w-4 h-4 text-amber-400 shrink-0" />
+                <Clock className="w-4 h-4 text-amber-700 shrink-0" />
               )}
-              <div>
-                <span className="block text-[9px] uppercase tracking-wider opacity-75">{i18n.language === "bn" ? "তথ্য" : "Data State"}</span>
-                <span>{publicationStatus === "VERIFIED" ? (i18n.language === "bn" ? "যাচাইকৃত প্রতিবেদন" : "Verified SitRep") : (i18n.language === "bn" ? "খসড়া" : "Draft")}</span>
-              </div>
+              <span>
+                {publicationStatus === "VERIFIED"
+                  ? (i18n.language === "bn" ? "যাচাইকৃত প্রতিবেদন" : "Verified SitRep")
+                  : (i18n.language === "bn" ? "প্রকাশের অপেক্ষায়" : "Provisional / Pending")}
+              </span>
             </div>
 
-            {/* Reporting Window Countdown Pill */}
-            <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border border-slate-700 bg-slate-900/80 text-xs">
-              <Clock className="w-4 h-4 text-rose-400 shrink-0" />
-              <div>
-                <span className="block text-[9px] font-black uppercase tracking-wider text-rose-400">
-                  {i18n.language === "bn" ? "রিপোর্টিং উইন্ডো" : "Reporting Window"}
-                </span>
-                <span className="font-mono font-bold text-white tracking-wider">
-                  {formatCountdownDisplay(countdown, i18n)}
-                </span>
-              </div>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700">
+              <Clock className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+              <span className="font-medium">
+                {i18n.language === "bn" ? "উইন্ডো:" : "Window:"}
+              </span>
+              <span className="font-mono font-semibold text-slate-900">
+                {formatCountdownDisplay(countdown, i18n)}
+              </span>
             </div>
 
-            {/* Action Buttons: Export & Refresh */}
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleExportExcel}
-                className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl text-xs font-black uppercase tracking-wider shadow-lg transition-all active:scale-95 cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-emerald-700 cursor-pointer"
                 title="Export raw surveillance records by date & facility"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -731,8 +773,9 @@ export default function DashboardPage() {
                 type="button"
                 onClick={handleExportPDF}
                 disabled={exporting}
-                className="p-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white rounded-2xl transition-all shadow-sm disabled:opacity-50"
+                className="p-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-lg transition-colors disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-indigo-600"
                 title="Print / PDF SitRep"
+                aria-label="Print / PDF SitRep"
               >
                 <Printer className="w-4 h-4" />
               </button>
@@ -741,10 +784,11 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => mutateSummary()}
                 disabled={loading}
-                className="p-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white rounded-2xl transition-all shadow-sm disabled:opacity-50"
-                title="Sync Insights"
+                className="p-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-lg transition-colors disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-indigo-600"
+                title="Refresh data"
+                aria-label="Refresh data"
               >
-                <RefreshCw className={`w-4 h-4 text-slate-300 ${loading ? "animate-spin" : ""}`} />
+                <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
               </button>
             </div>
           </div>
@@ -767,7 +811,7 @@ export default function DashboardPage() {
       )}
 
       {config?.outbreak?.hasDashboard === false ? (
-        <div className="bg-white border border-slate-200 rounded-[3rem] p-16 text-center shadow-sm">
+        <div className="bg-white border border-slate-200 rounded-xl p-12 text-center shadow-xs">
           <div className="w-20 h-20 bg-slate-100 text-slate-400 rounded-3xl flex items-center justify-center mx-auto mb-6">
             <ActivitySquare className="w-10 h-10" />
           </div>
@@ -941,57 +985,96 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          {/* 3. MODERN EPIDEMIOLOGICAL KPI DECK (6 CORE CARDS) */}
-          <section className="space-y-3.5">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 lg:gap-4">
-              {/* KPI 1: সন্দেহভাজন কেস */}
-              <ModernKPICard
-                title={i18n.language === "bn" ? "সন্দেহভাজন কেস" : "Suspected Cases"}
-                value={toBnNumSafe(totalSuspected, i18n)}
-                icon={<Users />}
-                accentColor="#f59e0b"
-              />
-
-              {/* KPI 2: নিশ্চিত কেস */}
-              <ModernKPICard
-                title={i18n.language === "bn" ? "নিশ্চিত কেস" : "Confirmed Cases"}
-                value={toBnNumSafe(totalConfirmed, i18n)}
-                icon={<CheckCircle2 />}
-                accentColor="#2563eb"
-              />
-
-              {/* KPI 3: সন্দেহভাজন মৃত্যু */}
-              <ModernKPICard
-                title={i18n.language === "bn" ? "সন্দেহভাজন মৃত্যু" : "Suspected Deaths"}
-                value={toBnNumSafe(totalSuspectedDeaths, i18n)}
-                icon={<AlertTriangle />}
-                accentColor="#f97316"
-              />
-
-              {/* KPI 4: নিশ্চিত মৃত্যু */}
-              <ModernKPICard
-                title={i18n.language === "bn" ? "নিশ্চিত মৃত্যু" : "Confirmed Deaths"}
-                value={toBnNumSafe(totalConfirmedDeaths, i18n)}
-                icon={<Skull />}
-                accentColor="#ef4444"
-              />
-
-              {/* KPI 5: ভর্তি */}
-              <ModernKPICard
-                title={i18n.language === "bn" ? "ভর্তি" : "Hospitalized"}
-                value={toBnNumSafe(totalAdmitted, i18n)}
-                icon={<Hospital />}
-                accentColor="#059669"
-              />
-
-              {/* KPI 6: ছাড়পত্র */}
-              <ModernKPICard
-                title={i18n.language === "bn" ? "ছাড়পত্র" : "Discharged"}
-                value={toBnNumSafe(totalRecovered, i18n)}
-                icon={<Activity />}
-                accentColor="#10b981"
-              />
+          {/* 3. EPIDEMIOLOGICAL KPI DECK (6 CORE CARDS) */}
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-600">
+              <span className="font-semibold text-slate-800">
+                {viewMode === "today"
+                  ? (i18n.language === "bn" ? `রিপোর্টিং সময়কাল: ${formatDateDisplay(filterDate, i18n)} (২৪ ঘণ্টা)` : `Reporting Period: ${filterDate} (24h)`)
+                  : (i18n.language === "bn"
+                    ? `রিপোর্টিং সময়কাল: ${formatDateDisplay(dateRange.from, i18n)} – ${formatDateDisplay(dateRange.to, i18n)}`
+                    : `Reporting Period: ${dateRange.from || "Start"} to ${dateRange.to || "Latest"}`)}
+              </span>
+              <span className="font-mono text-[11px] text-slate-600">
+                {i18n.language === "bn"
+                  ? `সর্বশেষ হালনাগাদ: ${formatDateDisplay(getBdDateString(), i18n)} (রিপোর্ট সংখ্যা: ${toBnNumSafe(summary?.debug?.reportCount ?? 0, i18n)})`
+                  : `Updated: ${getBdDateString()} · Reports included: ${summary?.debug?.reportCount ?? 0}`}
+              </span>
             </div>
+
+            {(() => {
+              const reportCount = summary?.debug?.reportCount ?? 0;
+              const isNoReport = !summaryLoading && (publicationStatus === "PENDING" || reportCount === 0);
+              const noReportLabel = publicationStatus === "PENDING"
+                ? (i18n.language === "bn" ? "প্রকাশের অপেক্ষায়" : "Pending publish")
+                : (i18n.language === "bn" ? "কোনো রিপোর্ট নেই" : "No report");
+              const reportedLabel = i18n.language === "bn" ? "নথিভুক্ত সংখ্যা" : "Reported count";
+
+              return (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                  <ModernKPICard
+                    title={i18n.language === "bn" ? "সন্দেহভাজন কেস" : "Suspected Cases"}
+                    value={toBnNumSafe(totalSuspected, i18n)}
+                    subtitle={reportedLabel}
+                    isLoading={summaryLoading}
+                    isNoReport={isNoReport}
+                    noReportLabel={noReportLabel}
+                    icon={<Users />}
+                    accentColor="#d97706"
+                  />
+                  <ModernKPICard
+                    title={i18n.language === "bn" ? "নিশ্চিত কেস" : "Confirmed Cases"}
+                    value={toBnNumSafe(totalConfirmed, i18n)}
+                    subtitle={reportedLabel}
+                    isLoading={summaryLoading}
+                    isNoReport={isNoReport}
+                    noReportLabel={noReportLabel}
+                    icon={<CheckCircle2 />}
+                    accentColor="#2563eb"
+                  />
+                  <ModernKPICard
+                    title={i18n.language === "bn" ? "সন্দেহভাজন মৃত্যু" : "Suspected Deaths"}
+                    value={toBnNumSafe(totalSuspectedDeaths, i18n)}
+                    subtitle={reportedLabel}
+                    isLoading={summaryLoading}
+                    isNoReport={isNoReport}
+                    noReportLabel={noReportLabel}
+                    icon={<AlertTriangle />}
+                    accentColor="#ea580c"
+                  />
+                  <ModernKPICard
+                    title={i18n.language === "bn" ? "নিশ্চিত মৃত্যু" : "Confirmed Deaths"}
+                    value={toBnNumSafe(totalConfirmedDeaths, i18n)}
+                    subtitle={reportedLabel}
+                    isLoading={summaryLoading}
+                    isNoReport={isNoReport}
+                    noReportLabel={noReportLabel}
+                    icon={<Skull />}
+                    accentColor="#dc2626"
+                  />
+                  <ModernKPICard
+                    title={i18n.language === "bn" ? "ভর্তি" : "Hospitalized"}
+                    value={toBnNumSafe(totalAdmitted, i18n)}
+                    subtitle={reportedLabel}
+                    isLoading={summaryLoading}
+                    isNoReport={isNoReport}
+                    noReportLabel={noReportLabel}
+                    icon={<Hospital />}
+                    accentColor="#059669"
+                  />
+                  <ModernKPICard
+                    title={i18n.language === "bn" ? "ছাড়পত্র" : "Discharged"}
+                    value={toBnNumSafe(totalRecovered, i18n)}
+                    subtitle={reportedLabel}
+                    isLoading={summaryLoading}
+                    isNoReport={isNoReport}
+                    noReportLabel={noReportLabel}
+                    icon={<Activity />}
+                    accentColor="#0d9488"
+                  />
+                </div>
+              );
+            })()}
 
             {/* 10:00 AM BST Reporting Compliance Bar - ONLY for logged-in users */}
             {session?.user && (
@@ -1009,8 +1092,8 @@ export default function DashboardPage() {
                       <span className="text-xs font-bold text-slate-800">
                         {i18n.language === "bn" ? "দৈনিক স্বাস্থ্য প্রতিষ্ঠান রিপোর্টিং কমপ্লায়েন্স " : "Facility Reporting Compliance"}
                       </span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                        {toBnNumSafe(complianceData?.metrics?.complianceRate ?? 0, i18n)}% {i18n.language === "bn" ? "সময়মতো" : "On-Time"}
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-200">
+                        {toBnNumSafe(complianceData?.metrics?.complianceRate ?? 0, i18n)}% ({toBnNumSafe(complianceData?.metrics?.onTimeCount ?? 0, i18n)}/{toBnNumSafe(complianceData?.metrics?.totalFacilities ?? 0, i18n)} {i18n.language === "bn" ? "সময়মতো" : "On-Time"})
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-500 mt-0.5">
@@ -1026,27 +1109,34 @@ export default function DashboardPage() {
             )}
           </section>
 
-          {/* 4. HIGH-RISK SURVEILLANCE HOTSPOTS (INTERACTIVE) */}
-          <section className="bg-white rounded-[2.5rem] border border-slate-200/90 shadow-sm p-6 sm:p-7 relative overflow-hidden">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          {/* 4. SURVEILLANCE HOTSPOTS (INTERACTIVE) */}
+          <section className="bg-white rounded-xl border border-slate-200 shadow-xs p-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <div>
-                <h3 className="text-base font-black text-slate-900 uppercase tracking-tight flex items-center gap-2.5">
-                  <AlertTriangle className="w-5 h-5 text-rose-500 shrink-0" />
-                  {i18n.language === "bn" ? "মহামারী হটস্পট" : "Epidemiological Hotspots"}
+                <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                  {i18n.language === "bn" ? "নজরদারি হটস্পট (সর্বমোট প্রাদুর্ভাব)" : "Surveillance Hotspots (Cumulative)"}
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   {i18n.language === "bn"
-                    ? "মৃত্যু ও আক্রান্তের সংখ্যা অনুযায়ী শীর্ষ ভৌগোলিক অঞ্চল। ড্যাশবোর্ডে ফিল্টার করতে ক্লিক করুন।"
-                    : "Top geographic areas ranked by mortality & case burden. Click any hotspot to isolate in dashboard."}
+                    ? "মোট মৃত্যু ও কেসের সংখ্যা অনুযায়ী শীর্ষ অঞ্চল (CFR = মৃত্যু / মোট কেস)। ফিল্টার করতে ক্লিক করুন।"
+                    : "Top areas by cumulative deaths and cases (CFR = Deaths / Total Cases). Click to filter."}
                 </p>
               </div>
 
-              <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">
-                {i18n.language === "bn" ? "মোট মৃত্যুর ভিত্তিতে সাজানো" : "Ranked by Total Deaths"}
+              <span className="text-[11px] font-medium text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-md self-start sm:self-auto">
+                {i18n.language === "bn" ? "মৃত্যু অনুসারে ক্রম" : "Ranked by Deaths"}
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
+            {(cumulative?.debug?.reportCount ?? 0) === 0 ? (
+              <div className="py-6 text-center text-xs text-slate-600 bg-slate-50 rounded-lg border border-slate-200">
+                {i18n.language === "bn"
+                  ? "নির্বাচিত প্রাদুর্ভাবের জন্য এখনও কোনো প্রকাশিত প্রতিবেদন নেই।"
+                  : "No published reports available yet for the selected scope."}
+              </div>
+            ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
               {tableData
                 .slice()
                 .sort(
@@ -1060,56 +1150,63 @@ export default function DashboardPage() {
                   const cumDeaths = d.cumulative.confirmedDeath + d.cumulative.suspectedDeath;
                   const cumCases = d.cumulative.confirmed + d.cumulative.suspected;
                   const hotspotCfr = cumCases > 0 ? ((cumDeaths / cumCases) * 100).toFixed(2) : "0.00";
-                  const isTopOne = idx === 0 && cumDeaths > 0;
+                  const severity = getSeverityLevel(cumDeaths, cumCases, i18n.language === "bn");
 
                   return (
                     <button
                       key={d.name}
                       type="button"
                       onClick={() => handleRowDrilldown(d.name)}
-                      className={`text-left p-4 rounded-2xl border transition-all duration-200 relative group ${isTopOne
-                        ? "bg-rose-50/60 border-rose-200 hover:bg-rose-100/70 hover:border-rose-300"
-                        : "bg-slate-50 border-slate-200/70 hover:bg-indigo-50/60 hover:border-indigo-200"
-                        }`}
+                      className="text-left p-3.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 hover:border-indigo-300 focus-visible:outline-2 focus-visible:outline-indigo-600 transition-colors group"
                     >
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 group-hover:text-slate-900 transition-colors">
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="text-xs font-bold text-slate-800 truncate">
                           #{toBnNumSafe(idx + 1, i18n)} {d.name}
                         </span>
-                        <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border shrink-0 ${severity.className}`}>
+                          {severity.label}
+                        </span>
                       </div>
 
                       <div className="flex items-baseline justify-between gap-2">
                         <div>
-                          <span className="text-2xl font-black text-slate-900 font-mono">
+                          <span className="text-xl font-bold text-slate-900 font-mono tabular-nums">
                             {toBnNumSafe(cumDeaths, i18n)}
                           </span>
-                          <span className="text-[10px] font-bold text-slate-400 ml-1 uppercase">
+                          <span className="text-[11px] font-medium text-slate-600 ml-1">
                             {i18n.language === "bn" ? "মৃত্যু" : "Deaths"}
                           </span>
                         </div>
 
-                        <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${cumDeaths > 0
-                            ? "bg-rose-100 text-rose-700"
-                            : "bg-slate-200 text-slate-600"
-                            }`}
-                        >
+                        <span className="text-[11px] font-mono font-semibold text-slate-700">
                           CFR {toBnNumSafe(hotspotCfr, i18n)}%
                         </span>
                       </div>
 
-                      <div className="mt-2 text-[11px] text-slate-500 font-medium">
-                        {i18n.language === "bn" ? "মোট কেস:" : "Total Cases:"} <b>{toBnNumSafe(cumCases, i18n)}</b>
+                      <div className="mt-1.5 text-[11px] text-slate-600">
+                        {i18n.language === "bn" ? "মোট কেস:" : "Total Cases:"}{" "}
+                        <b className="text-slate-900 font-mono">{toBnNumSafe(cumCases, i18n)}</b>
                       </div>
                     </button>
                   );
                 })}
             </div>
+            )}
           </section>
 
           {/* 5. GEOGRAPHIC SURVEILLANCE & VECTOR CHOROPLETH MAP */}
-          <section className="space-y-3">
+          <section className="space-y-2.5">
+            <div className="flex items-center justify-between px-1">
+              <h2 className="text-sm font-bold text-slate-800">
+                {i18n.language === "bn" ? "ভৌগোলিক মানচিত্র" : "Geographic Distribution"}
+              </h2>
+              <a
+                href="#district-breakdown-table"
+                className="text-xs font-semibold text-indigo-700 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-600 rounded"
+              >
+                {i18n.language === "bn" ? "সারণি আকারে দেখুন ↓" : "View sortable table ↓"}
+              </a>
+            </div>
             <OutbreakMap
               apiEndpoint={`/api/reports/geo?${dynamicFilterParams}`}
               selectedDistrict={selectedDistrict}
@@ -1150,7 +1247,7 @@ export default function DashboardPage() {
           </section>
 
           {/* 7. DETAILED FACILITY & GEOGRAPHIC ANALYSIS MATRIX */}
-          <section className="space-y-4">
+          <section id="district-breakdown-table" className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print px-1">
               <div>
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900 uppercase tracking-tight flex items-center gap-2.5">
@@ -1205,7 +1302,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Table Container */}
-            <div className="bg-white rounded-[2.5rem] border border-slate-200 overflow-hidden shadow-xl">
+            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse">
                   <thead className="bg-slate-900 text-white text-xs font-black uppercase tracking-wider text-center">

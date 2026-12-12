@@ -189,7 +189,7 @@ export default function AuditLogsPage() {
 
       <div className="grid grid-cols-1 xl:grid-cols-4 gap-8 items-start">
         {/* Filters Panel */}
-        <div className="xl:col-span-1 space-y-6 bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm sticky top-8">
+        <div className="xl:col-span-1 space-y-6 bg-white p-8 rounded-xl border border-slate-200 shadow-sm sticky top-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="p-2.5 bg-indigo-50 rounded-xl"><Filter className="w-5 h-5 text-indigo-600" /></div>
@@ -274,7 +274,7 @@ export default function AuditLogsPage() {
         </div>
 
         {/* Results Panel */}
-        <div className="xl:col-span-3 bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden min-h-[600px] flex flex-col justify-between">
+        <div className="xl:col-span-3 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden min-h-[600px] flex flex-col justify-between">
           <div className="overflow-x-auto flex-1">
             <table className="w-full text-left border-collapse min-w-[900px]">
               <thead>
@@ -399,12 +399,12 @@ export default function AuditLogsPage() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
               onClick={e => e.stopPropagation()}
-              className="bg-white rounded-[2.5rem] w-full max-w-2xl shadow-2xl border border-slate-200 overflow-hidden"
+              className="bg-white rounded-xl w-full max-w-2xl shadow-2xl border border-slate-200 overflow-hidden"
             >
               <div className="px-10 py-8 border-b border-slate-100 flex items-center justify-between">
                 <div>
                   <h3 className="text-2xl font-black text-slate-900 tracking-tight">Audit Payload Document</h3>
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mt-1">Snapshot of full log record details</p>
+                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mt-1">Snapshot of full log record details</p>
                 </div>
                 <button onClick={() => setSelectedLogDetails(null)} className="p-3 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-all"><X className="w-5 h-5 text-slate-400" /></button>
               </div>

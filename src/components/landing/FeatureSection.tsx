@@ -2,13 +2,13 @@
 
 import React from 'react';
 import { motion } from 'motion/react';
-import { ShieldCheck, BarChart4, Zap, Globe2, BellRing, Database } from 'lucide-react';
+import { ShieldCheck, BarChart4, Clock, Globe2, BellRing, Database } from 'lucide-react';
 
 const features = [
   {
-    name: 'Real-time Reporting',
-    description: 'Instant data submission from health facilities directly to the central DGHS database.',
-    icon: Zap,
+    name: 'Daily Reporting',
+    description: 'Direct data submission from health facilities to the central DGHS database.',
+    icon: Clock,
     color: 'indigo'
   },
   {
@@ -30,8 +30,8 @@ const features = [
     color: 'purple'
   },
   {
-    name: 'Automated Alerts',
-    description: 'Predictive modeling triggers alerts when case thresholds are exceeded in any district.',
+    name: 'Cutoff & Threshold Alerts',
+    description: 'Automated notifications for missed reporting cutoffs and district case thresholds.',
     icon: BellRing,
     color: 'rose'
   },
@@ -46,19 +46,11 @@ const features = [
 export default function FeatureSection() {
   return (
     <section className="py-24 bg-slate-50 relative overflow-hidden">
-      {/* Decorative background */}
-      <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-indigo-50/20 to-transparent pointer-events-none"></div>
-      
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div className="text-center max-w-3xl mx-auto mb-20">
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-[10px] font-black text-indigo-600 uppercase tracking-[0.3em] mb-4"
-          >
+          <h2 className="text-xs font-bold text-indigo-600 uppercase tracking-widest mb-4">
             Platform Capabilities
-          </motion.h2>
+          </h2>
           <motion.p 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}

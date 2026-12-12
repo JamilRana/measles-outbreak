@@ -159,7 +159,7 @@ export default function IndicatorsPage() {
       <Breadcrumbs />
       <div className="flex items-center justify-between">
         <div className="space-y-1">
-          <h1 className="text-3xl font-black text-slate-900 uppercase tracking-tight">Indicator Engine</h1>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Epidemiological Indicators</h1>
           <p className="text-slate-500 font-medium">Define health metrics using dynamic field formulas</p>
         </div>
         {!isCreating && !editingId && (
@@ -193,7 +193,7 @@ export default function IndicatorsPage() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-xl"
+            className="bg-white p-8 rounded-xl border border-slate-200 shadow-xl"
           >
             <div className="flex items-center justify-between mb-8">
                <h2 className="text-xl font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
@@ -264,7 +264,7 @@ export default function IndicatorsPage() {
             <Loader2 className="w-10 h-10 animate-spin text-slate-200" />
           </div>
         ) : indicators.length === 0 ? (
-          <div className="col-span-2 text-center py-20 border-2 border-dashed border-slate-100 rounded-[3rem]">
+          <div className="col-span-2 text-center py-20 border-2 border-dashed border-slate-100 rounded-xl">
             <p className="font-bold text-slate-400 uppercase tracking-widest">No indicators defined yet</p>
           </div>
         ) : (

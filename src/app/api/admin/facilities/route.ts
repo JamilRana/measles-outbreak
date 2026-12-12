@@ -83,22 +83,32 @@ export async function PATCH(req: Request) {
   try {
     const { 
       id, facilityName, facilityCode, facilityTypeId, 
-      division, district, upazila, phone, email, isActive 
+      division, district, upazila, phone, email, isActive,
+      reportingSource, migratedAt
     } = await req.json();
+
+    const updateData: any = {
+      facilityName,
+      facilityCode,
+      facilityTypeId,
+      division,
+      district,
+      upazila,
+      phone,
+      email,
+      isActive,
+    };
+    if (reportingSource !== undefined) {
+      updateData.reportingSource = reportingSource;
+      updateData.migratedAt =
+        reportingSource === "INDIVIDUAL_API"
+          ? migratedAt ? new Date(migratedAt) : new Date()
+          : null;
+    }
 
     const facility = await prisma.facility.update({
       where: { id },
-      data: {
-        facilityName,
-        facilityCode,
-        facilityTypeId,
-        division,
-        district,
-        upazila,
-        phone,
-        email,
-        isActive
-      }
+      data: updateData,
     });
 
     await createAuditLog({

@@ -131,7 +131,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Fast, lean query: Order strictly by Date and Facility Name
-    const reports = await prisma.report.findMany({
+    const rawReports = await prisma.report.findMany({
       where: whereClause,
       select: {
         id: true,
@@ -147,6 +147,8 @@ export async function GET(req: NextRequest) {
             division: true,
             district: true,
             upazila: true,
+            reportingSource: true,
+            migratedAt: true,
           },
         },
         user: {
@@ -161,6 +163,83 @@ export async function GET(req: NextRequest) {
         { facility: { facilityName: "asc" } },
       ],
     });
+
+    const reports = rawReports.filter((r) => {
+      if (r.facility?.reportingSource === "INDIVIDUAL_API") {
+        const migDate = r.facility.migratedAt?.toISOString().split("T")[0];
+        const repDate = r.periodStart.toISOString().split("T")[0];
+        if (!migDate || repDate >= migDate) return false;
+      }
+      return true;
+    });
+
+    if (!enforcedFacilityId) {
+      const extWhere: any = { outbreakId };
+      if (startDateParam || endDateParam) {
+        extWhere.reportDate = {};
+        if (startDateParam) extWhere.reportDate.gte = new Date(`${startDateParam}T00:00:00.000Z`);
+        if (endDateParam) extWhere.reportDate.lte = new Date(`${endDateParam}T23:59:59.999Z`);
+      }
+      if (enforcedDistrict) extWhere.district = enforcedDistrict;
+      if (enforcedDivision) extWhere.division = enforcedDivision;
+
+      const [extReports, migratedDistricts, csOffices] = await Promise.all([
+        prisma.externalDailyReport.findMany({
+          where: extWhere,
+          orderBy: [{ reportDate: "asc" }, { district: "asc" }],
+        }),
+        prisma.migratedDistrict.findMany({
+          where: { isActive: true },
+          select: { district: true, cutoverDate: true },
+        }),
+        prisma.facility.findMany({
+          where: { facilityName: { contains: "Civil Surgeon Office", mode: "insensitive" } },
+          select: { district: true, facilityCode: true, facilityName: true, facilityType: true, upazila: true },
+        }),
+      ]);
+
+      const csByDist = new Map(csOffices.map((f) => [f.district, f]));
+      const cutoverByDist = new Map(
+        migratedDistricts.map((m) => [m.district, m.cutoverDate.toISOString().split("T")[0]])
+      );
+
+      for (const e of extReports) {
+        const repDate = e.reportDate.toISOString().split("T")[0];
+        const cutover = cutoverByDist.get(e.district);
+        if (!cutover || repDate < cutover) continue;
+
+        const cs = csByDist.get(e.district);
+        reports.push({
+          id: e.id,
+          periodStart: e.reportDate,
+          createdAt: e.syncedAt,
+          status: "PUBLISHED" as any,
+          dataSnapshot: {
+            suspected24h: e.suspected24h,
+            confirmed24h: e.confirmed24h,
+            admitted24h: e.admitted24h,
+            discharged24h: e.discharged24h,
+            suspectedDeath24h: e.suspectedDeath24h,
+            confirmedDeath24h: e.confirmedDeath24h,
+            serumSent24h: 0,
+          },
+          facility: {
+            facilityCode: cs?.facilityCode || `IND-${e.district.toUpperCase().replace(/\s+/g, "_")}`,
+            facilityName: cs?.facilityName || `${e.district} Civil Surgeon Office`,
+            facilityType: cs?.facilityType || "Civil Surgeon Office",
+            division: e.division,
+            district: e.district,
+            upazila: cs?.upazila || null,
+            reportingSource: "INDIVIDUAL_API" as any,
+            migratedAt: null,
+          },
+          user: {
+            name: "DGHS Individual Surveillance API",
+            email: "surveillance.dghs.gov.bd",
+          },
+        });
+      }
+    }
 
     const filePrefix = `dghs_measles_raw_${startDateParam || "all"}_to_${endDateParam || "latest"}`;
 

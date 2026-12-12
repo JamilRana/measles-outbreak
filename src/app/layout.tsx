@@ -17,8 +17,8 @@ const ibmPlexSans = IBM_Plex_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "হাম প্রাদুর্ভাব পর্যবেক্ষণ প্ল্যাটফর্ম | Measles Outbreak Monitoring",
-  description: "বাংলাদেশের সকল জেলায় হামের প্রাদুর্ভাব পর্যবেক্ষণ ও রিপোর্টিং প্ল্যাটফর্ম।",
+  title: "জাতীয় প্রাদুর্ভাব পর্যবেক্ষণ প্ল্যাটফর্ম | National Outbreak Monitoring",
+  description: "বাংলাদেশের সকল জেলায় রোগের প্রাদুর্ভাব পর্যবেক্ষণ ও রিপোর্টিং প্ল্যাটফর্ম।",
   icons: {
     icon: "/dghs_logo.svg",
     shortcut: "/dghs_logo.svg",

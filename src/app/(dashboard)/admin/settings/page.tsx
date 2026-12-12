@@ -82,7 +82,7 @@ export default function SettingsPage() {
       <div className="p-8 max-w-4xl mx-auto">
         <div className="animate-pulse space-y-6">
           <div className="h-8 bg-slate-200 rounded w-1/3" />
-          <div className="h-64 bg-slate-200 rounded-3xl" />
+          <div className="h-64 bg-slate-200 rounded-xl" />
         </div>
       </div>
     );
@@ -96,14 +96,14 @@ export default function SettingsPage() {
         <p className="text-slate-500 mt-1">Configure platform behavior and time settings</p>
       </div>
 
-      <div className="bg-slate-50 border border-slate-200 rounded-3xl p-8 mb-8">
+      <div className="bg-slate-50 border border-slate-200 rounded-xl p-8 mb-8">
         <div className="flex items-center gap-4 text-emerald-600 bg-emerald-50 p-4 rounded-2xl border border-emerald-100 mb-6">
           <CheckCircle className="w-6 h-6" />
           <p className="font-bold text-sm">Note: Reporting deadlines and submission windows are now managed individually for each outbreak in the Outbreak Orchestration section.</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-8 py-6 border-b border-slate-100 flex items-center gap-3 bg-slate-50/50">
           <div className="p-2 bg-indigo-50 rounded-lg"><Settings className="w-5 h-5 text-indigo-600" /></div>
           <h2 className="text-xl font-bold text-slate-800">Platform Settings</h2>

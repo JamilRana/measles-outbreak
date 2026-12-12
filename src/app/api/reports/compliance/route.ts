@@ -66,8 +66,18 @@ export async function GET(req: NextRequest) {
       const startOfDay = new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0));
       const endOfDay = new Date(Date.UTC(y, m - 1, d, 23, 59, 59, 999));
 
-      // 2. Fetch Active Facilities with applied filters
-      const facilityWhere: any = { isActive: true };
+      // 2. Fetch Active Aggregate-Reporting Facilities with applied filters
+      // Exclude facilities migrated to INDIVIDUAL_API on or before targetDate
+      const facilityWhere: any = {
+        isActive: true,
+        OR: [
+          { reportingSource: "AGGREGATE" },
+          {
+            reportingSource: "INDIVIDUAL_API",
+            migratedAt: { gt: endOfDay },
+          },
+        ],
+      };
       if (effectiveDivision) facilityWhere.division = effectiveDivision;
       if (effectiveDistrict) facilityWhere.district = effectiveDistrict;
       if (!isGlobalViewer) {

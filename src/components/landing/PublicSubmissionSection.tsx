@@ -115,7 +115,7 @@ export default function PublicSubmissionSection() {
           {/* 3. RIGHT COLUMN: MAIN FORM (Less Scrollable) */}
           <div className="lg:col-span-8">
             {!selectedFacilityId ? (
-              <div className="bg-white/60 border-2 border-dashed border-slate-300 rounded-[3rem] py-24 text-center">
+              <div className="bg-white/60 border-2 border-dashed border-slate-300 rounded-xl py-24 text-center">
                 <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center mx-auto mb-4 text-slate-400">
                   <span className="text-2xl font-black">!</span>
                 </div>

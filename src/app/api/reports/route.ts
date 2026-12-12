@@ -216,6 +216,20 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid facility selected" }, { status: 400 });
     }
 
+    const targetDate = new Date(reportingDate);
+    if (
+      facility.reportingSource === "INDIVIDUAL_API" &&
+      (!facility.migratedAt || targetDate >= facility.migratedAt)
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "This facility has been migrated to the Individual Surveillance System and cannot submit aggregate reports for this date.",
+        },
+        { status: 403 }
+      );
+    }
+
     const existing = await prisma.report.findUnique({
       where: {
         facilityId_outbreakId_periodStart: {

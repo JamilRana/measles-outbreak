@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
-import { LogOut, LayoutDashboard, ClipboardList, Settings, Globe, FileText, ActivitySquare, Zap, BarChart3, FileBarChart } from "lucide-react";
+import { LogOut, LayoutDashboard, ClipboardList, Settings, Globe, FileText, BarChart3, FileBarChart } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { hasPermission } from "@/lib/rbac";
 
@@ -38,7 +38,7 @@ export default function Navbar() {
             {session ? (
               <>
                 {canSubmit && (
-                  <NavLink href="/report" icon={<Zap className="w-4 h-4" />} label={t('nav.report')} />
+                  <NavLink href="/report" icon={<ClipboardList className="w-4 h-4" />} label={t('nav.report')} />
                 )}
                 {canViewReports && (
                   <NavLink href="/my-reports" icon={<FileText className="w-4 h-4" />} label={t('nav.myReports')} />

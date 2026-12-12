@@ -58,24 +58,54 @@ export async function GET(req: Request) {
 
     const result: any[] = await prisma.$queryRaw`
       SELECT
-        f.division,
-        f.district,
-        COALESCE(SUM(COALESCE(NULLIF(r."dataSnapshot"->>'suspected24h', '')::numeric, 0)), 0) AS suspected,
-        COALESCE(SUM(COALESCE(NULLIF(r."dataSnapshot"->>'confirmed24h', '')::numeric, 0)), 0) AS confirmed,
-        COALESCE(SUM(COALESCE(NULLIF(r."dataSnapshot"->>'suspectedDeath24h', '')::numeric, 0)), 0) +
-        COALESCE(SUM(COALESCE(NULLIF(r."dataSnapshot"->>'confirmedDeath24h', '')::numeric, 0)), 0) AS deaths,
-        COALESCE(SUM(COALESCE(NULLIF(r."dataSnapshot"->>'admitted24h', '')::numeric, 0)), 0) AS hospitalized
-      FROM "Report" r
-      JOIN "Facility" f ON f.id = r."facilityId"
-      WHERE r."outbreakId" = ${outbreakId}
-        AND (r.status = 'PUBLISHED' OR (${isAdmin} AND r.status = 'SUBMITTED'))
-        AND (${vDate}::text IS NULL OR r."periodStart"::date = ${vDate}::date)
-        AND (${vFrom}::text IS NULL OR r."periodStart"::date >= ${vFrom}::date)
-        AND (${vTo}::text IS NULL OR r."periodStart"::date <= ${vTo}::date)
-        AND (${division ?? ''}::text = '' OR f.division = ${division ?? ''})
-        AND (${district ?? ''}::text = '' OR f.district = ${district ?? ''})
-        AND (${facilityId}::text = '' OR f.id = ${facilityId})
-      GROUP BY f.division, f.district
+        division,
+        district,
+        COALESCE(SUM(suspected), 0) AS suspected,
+        COALESCE(SUM(confirmed), 0) AS confirmed,
+        COALESCE(SUM(deaths), 0) AS deaths,
+        COALESCE(SUM(hospitalized), 0) AS hospitalized
+      FROM (
+        SELECT
+          f.division,
+          f.district,
+          COALESCE(NULLIF(r."dataSnapshot"->>'suspected24h', '')::numeric, 0) AS suspected,
+          COALESCE(NULLIF(r."dataSnapshot"->>'confirmed24h', '')::numeric, 0) AS confirmed,
+          COALESCE(NULLIF(r."dataSnapshot"->>'suspectedDeath24h', '')::numeric, 0) +
+          COALESCE(NULLIF(r."dataSnapshot"->>'confirmedDeath24h', '')::numeric, 0) AS deaths,
+          COALESCE(NULLIF(r."dataSnapshot"->>'admitted24h', '')::numeric, 0) AS hospitalized
+        FROM "Report" r
+        JOIN "Facility" f ON f.id = r."facilityId"
+        WHERE r."outbreakId" = ${outbreakId}
+          AND (r.status = 'PUBLISHED' OR (${isAdmin} AND r.status = 'SUBMITTED'))
+          AND (f."reportingSource" = 'AGGREGATE' OR f."migratedAt" IS NULL OR r."periodStart"::date < f."migratedAt"::date)
+          AND (${vDate}::text IS NULL OR r."periodStart"::date = ${vDate}::date)
+          AND (${vFrom}::text IS NULL OR r."periodStart"::date >= ${vFrom}::date)
+          AND (${vTo}::text IS NULL OR r."periodStart"::date <= ${vTo}::date)
+          AND (${division ?? ''}::text = '' OR f.division = ${division ?? ''})
+          AND (${district ?? ''}::text = '' OR f.district = ${district ?? ''})
+          AND (${facilityId}::text = '' OR f.id = ${facilityId})
+        UNION ALL
+        SELECT
+          e.division,
+          e.district,
+          e."suspected24h"::numeric AS suspected,
+          e."confirmed24h"::numeric AS confirmed,
+          (e."suspectedDeath24h" + e."confirmedDeath24h")::numeric AS deaths,
+          e."admitted24h"::numeric AS hospitalized
+        FROM "ExternalDailyReport" e
+        WHERE ${facilityId}::text = ''
+          AND e."outbreakId" = ${outbreakId}
+          AND EXISTS (
+            SELECT 1 FROM "MigratedDistrict" m
+            WHERE m."isActive" = true AND m.district = e.district AND e."reportDate"::date >= m."cutoverDate"::date
+          )
+          AND (${vDate}::text IS NULL OR e."reportDate"::date = ${vDate}::date)
+          AND (${vFrom}::text IS NULL OR e."reportDate"::date >= ${vFrom}::date)
+          AND (${vTo}::text IS NULL OR e."reportDate"::date <= ${vTo}::date)
+          AND (${division ?? ''}::text = '' OR e.division = ${division ?? ''})
+          AND (${district ?? ''}::text = '' OR e.district = ${district ?? ''})
+      ) combined
+      GROUP BY division, district
     `;
 
     const geoData = result

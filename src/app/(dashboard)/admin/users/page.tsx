@@ -326,11 +326,11 @@ export default function UserManagementPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-[2rem] border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50/50 text-slate-400 uppercase text-[10px] font-black tracking-[0.2em]">
+              <tr className="bg-slate-50/50 text-slate-400 uppercase text-[10px] font-black tracking-wider">
                 <th className="px-8 py-6">User Identity</th>
                 <th className="px-6 py-6">Reporting Entity</th>
                 <th className="px-6 py-6 text-center">Status</th>
@@ -419,7 +419,7 @@ export default function UserManagementPage() {
       <AnimatePresence>
         {showModal && (
           <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 backdrop-blur-md p-4 overflow-y-auto pt-16 md:pt-24">
-            <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="w-full max-w-2xl bg-white rounded-[3rem] shadow-2xl overflow-hidden border border-white/20">
+            <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="w-full max-w-2xl bg-white rounded-xl shadow-2xl overflow-hidden border border-white/20">
               <div className="p-10 pb-0 flex items-center justify-between">
                 <h2 className="text-3xl font-black text-slate-900 tracking-tighter uppercase">{editingUser ? "Configure Account" : "User Creation"}</h2>
                 <button onClick={() => setShowModal(false)} className="p-3 bg-slate-100 rounded-2xl hover:bg-rose-50 hover:text-rose-600 transition-all"><X /></button>
@@ -477,7 +477,7 @@ export default function UserManagementPage() {
                 </div>
 
                 <div className="flex gap-4 pt-4 border-t border-slate-100">
-                  <button type="submit" disabled={saving} className="flex-1 bg-slate-900 hover:bg-black text-white py-5 rounded-3xl font-black uppercase tracking-[0.2em] shadow-2xl transition-all active:scale-95 disabled:opacity-50">
+                  <button type="submit" disabled={saving} className="flex-1 bg-slate-900 hover:bg-black text-white py-5 rounded-3xl font-black uppercase tracking-wider shadow-2xl transition-all active:scale-95 disabled:opacity-50">
                     {saving ? <Loader2 className="animate-spin mx-auto" /> : (editingUser ? "Apply Changes" : "Provision Identity")}
                   </button>
                 </div>

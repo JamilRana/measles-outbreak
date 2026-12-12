@@ -342,7 +342,7 @@ export default function OutbreaksPage() {
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
-            className="bg-white border border-slate-200 rounded-[2rem] p-8 shadow-xl"
+            className="bg-white border border-slate-200 rounded-xl p-8 shadow-xl"
           >
             <div className="flex items-center gap-3 mb-8 border-b border-slate-100 pb-6">
                <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white">
@@ -360,7 +360,7 @@ export default function OutbreaksPage() {
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-bold focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all placeholder-slate-300"
-                    placeholder="e.g., Seasonal Measles Spike 2026"
+                    placeholder="e.g., Seasonal Outbreak 2026"
                     required
                   />
                 </div>
@@ -606,19 +606,19 @@ export default function OutbreaksPage() {
       {!isCreating && !editingId && canManage && (
         <button
           onClick={handleCreate}
-          className="w-full py-8 bg-white border-2 border-dashed border-slate-200 rounded-[2rem] text-slate-400 hover:border-indigo-500 hover:text-indigo-600 flex flex-col items-center justify-center gap-3 transition-all group hover:bg-indigo-50/30"
+          className="w-full py-8 bg-white border-2 border-dashed border-slate-200 rounded-xl text-slate-400 hover:border-indigo-500 hover:text-indigo-600 flex flex-col items-center justify-center gap-3 transition-all group hover:bg-indigo-50/30"
         >
           <div className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center group-hover:bg-white group-hover:shadow-md transition-all">
              <Plus className="w-6 h-6" />
           </div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em]">Initiate New Outbreak Logic</span>
+          <span className="text-[10px] font-black uppercase tracking-wider">Create New Outbreak</span>
         </button>
       )}
 
       {loading ? (
         <div className="flex items-center justify-center py-20"><Loader2 className="w-10 h-10 animate-spin text-indigo-500" /></div>
       ) : outbreaks.length === 0 ? (
-        <div className="text-center py-20 bg-white border border-slate-100 rounded-[2.5rem]">
+        <div className="text-center py-20 bg-white border border-slate-100 rounded-xl">
           <Activity className="w-16 h-16 mx-auto mb-6 text-slate-200" />
           <h4 className="text-lg font-black text-slate-800">No active environments</h4>
           <p className="text-slate-400 font-medium">Create an outbreak record to begin surveillance</p>
@@ -629,7 +629,7 @@ export default function OutbreaksPage() {
             <motion.div 
               layout 
               key={outbreak.id} 
-              className="bg-white border border-slate-200 rounded-[2.5rem] p-8 shadow-sm hover:shadow-xl hover:border-indigo-100 transition-all group relative overflow-hidden"
+              className="bg-white border border-slate-200 rounded-xl p-8 shadow-sm hover:shadow-xl hover:border-indigo-100 transition-all group relative overflow-hidden"
             >
                <div className={`absolute top-0 right-0 p-10 opacity-[0.03] -rotate-12 group-hover:scale-110 transition-transform`}>
                   <Activity className="w-48 h-48" />

@@ -324,7 +324,7 @@ export default function SubmissionWindowsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* Sidebar Filters */}
         <div className="lg:col-span-1">
-          <div className="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm space-y-6 sticky top-8">
+          <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-6 sticky top-8">
              <div className="flex items-center justify-between mb-2">
                <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Filter</h3>
                <Filter className="w-4 h-4 text-slate-300" />
@@ -379,7 +379,7 @@ export default function SubmissionWindowsPage() {
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
-                className="bg-indigo-600 rounded-[2.5rem] p-10 text-white shadow-2xl shadow-indigo-200"
+                className="bg-indigo-600 rounded-xl p-10 text-white shadow-2xl shadow-indigo-200"
               >
                  <div className="flex items-center justify-between mb-10">
                     <div>
@@ -511,14 +511,14 @@ export default function SubmissionWindowsPage() {
           ) : activeTab === 'REGULAR' ? (
             <div className="space-y-4">
               {windows.length === 0 && (
-                <div className="py-20 text-center bg-white rounded-[2.5rem] border border-slate-100">
+                <div className="py-20 text-center bg-white rounded-xl border border-slate-100">
                   <Clock className="w-16 h-16 text-slate-200 mx-auto mb-4" />
                   <p className="font-black text-slate-400 text-sm uppercase tracking-widest">No windows configured</p>
                   <p className="text-slate-300 text-xs mt-1">Using global fallback settings</p>
                 </div>
               )}
               {windows.map((win: any) => (
-                <motion.div layout key={win.id} className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm hover:shadow-xl transition-all relative overflow-hidden group">
+                <motion.div layout key={win.id} className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm hover:shadow-xl transition-all relative overflow-hidden group">
                   <div className="absolute top-0 right-0 p-10 opacity-[0.02] group-hover:scale-110 transition-transform"><Clock className="w-40 h-40" /></div>
                   <div className="flex items-start justify-between relative z-10 mb-4">
                      <div className="flex items-center gap-3">
@@ -553,13 +553,13 @@ export default function SubmissionWindowsPage() {
           ) : (
             <div className="space-y-4">
               {slots.length === 0 && (
-                <div className="py-20 text-center bg-white rounded-[2.5rem] border border-slate-100">
+                <div className="py-20 text-center bg-white rounded-xl border border-slate-100">
                   <History className="w-16 h-16 text-slate-200 mx-auto mb-4" />
                   <p className="font-black text-slate-400 text-sm uppercase tracking-widest">No backlog slots</p>
                 </div>
               )}
               {slots.map((slot: any) => (
-                <motion.div layout key={slot.id} className="bg-white p-8 rounded-[2.5rem] border border-amber-200 shadow-sm hover:shadow-xl transition-all relative overflow-hidden group">
+                <motion.div layout key={slot.id} className="bg-white p-8 rounded-xl border border-amber-200 shadow-sm hover:shadow-xl transition-all relative overflow-hidden group">
                   <div className="flex items-start justify-between mb-4 relative z-10">
                      <div className="flex items-center gap-3">
                         <div className="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center">

@@ -238,7 +238,7 @@ export default function BackupPage() {
       </div>
 
       {/* ═══ SECTION 1: EXPORT BACKUP ═══ */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-8 py-6 bg-slate-50 border-b border-slate-100">
           <h3 className="text-xl font-bold text-slate-800 flex items-center gap-3">
             <div className="p-2 bg-indigo-50 rounded-lg">
@@ -298,7 +298,7 @@ export default function BackupPage() {
       </div>
 
       {/* ═══ SECTION 2: RESTORE FROM BACKUP ═══ */}
-      <div className="bg-white rounded-3xl border-2 border-rose-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border-2 border-rose-100 shadow-sm overflow-hidden">
         <div className="px-8 py-6 bg-rose-50 border-b border-rose-100">
           <h3 className="text-xl font-bold text-rose-800 flex items-center gap-3">
             <div className="p-2 bg-rose-100 rounded-lg">
@@ -384,7 +384,7 @@ export default function BackupPage() {
                 className="flex flex-col items-center gap-4 py-10"
               >
                 <Loader2 className="w-10 h-10 text-rose-300 animate-spin" />
-                <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">
+                <p className="text-slate-600 font-bold uppercase tracking-wider text-xs">
                   Validating backup file...
                 </p>
               </motion.div>

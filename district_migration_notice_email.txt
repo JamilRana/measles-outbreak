@@ -1,0 +1,49 @@
+Subject: Discontinuation of Daily Aggregate Measles Reporting & Transition to Individual Case-Based Surveillance System (Effective 12 December 2026)
+
+To:
+Civil Surgeons and Surveillance Focal Persons
+(Jamalpur, Sherpur, Dinajpur, Rangpur, Rajshahi, Pabna, Chapainawabganj, Lakshmipur, Rangamati, Khulna, Habiganj, Moulvibazar, and Sunamganj)
+
+Dear Sir/Madam,
+
+Greetings from the Measles Outbreak Surveillance & Response Team, DGHS.
+
+Please be informed that, effective immediately from 12 December 2026, daily aggregate measles reporting on the Outbreak Monitoring Portal is discontinued for the following 13 districts:
+
+1.  Jamalpur (Mymensingh Division)
+2.  Sherpur (Mymensingh Division)
+3.  Dinajpur (Rangpur Division)
+4.  Rangpur (Rangpur Division, including Rangpur City Corporation)
+5.  Rajshahi (Rajshahi Division, including Rajshahi City Corporation)
+6.  Pabna (Rajshahi Division)
+7.  Chapainawabganj (Rajshahi Division)
+8.  Lakshmipur (Chattogram Division)
+9.  Rangamati (Chattogram Division)
+10. Khulna (Khulna Division, including Khulna City Corporation)
+11. Habiganj (Sylhet Division)
+12. Moulvibazar (Sylhet Division)
+13. Sunamganj (Sylhet Division)
+
+Key Instructions:
+1. Discontinue Aggregate Submission:
+   All facilities and Civil Surgeon Offices in the above 13 districts are requested to stop submitting daily aggregate measles reports on the aggregate reporting portal. Aggregate submission for these districts has been disabled in the system from 12 December 2026 onward.
+
+2. Submit Case-Based (Individual) Data:
+   Please ensure that all suspected and confirmed measles cases, admissions, discharges, and deaths are entered and updated promptly in the DGHS Individual Surveillance System:
+   https://surveillance.dghs.gov.bd/
+
+3. Automated Synchronization & Dashboard Continuity:
+   Your district's daily surveillance figures (including City Corporation data, where applicable) will be automatically fetched from the Individual Surveillance System between 08:00 AM and the daily submission cutoff time and merged under your district's Civil Surgeon Office in the national outbreak dashboard, bulletin, and situation reports. All historical aggregate reports submitted prior to 12 December 2026 remain preserved.
+
+4. Daily Entry Cutoff:
+   To ensure your district's data is reflected in the daily situation report and bulletin, please complete all case entries and updates in the Individual Surveillance System before the daily cutoff time.
+
+For any technical support or clarification regarding access or data entry in the Individual Surveillance System, please contact the central surveillance team.
+
+Thank you for your cooperation and continued support in measles surveillance and outbreak response.
+
+Sincerely,
+
+[Name / Designation]
+Measles Outbreak Surveillance & Response Team
+Directorate General of Health Services (DGHS)

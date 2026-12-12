@@ -15,7 +15,7 @@ const Breadcrumbs = () => {
     dashboard: 'Dashboard',
     outbreaks: 'Outbreak Management',
     submissions: 'Reporting Hub',
-    indicators: 'Indicator Engine',
+    indicators: 'Indicators',
     'form-fields': 'Form Builder',
     'audit-logs': 'Audit Infrastructure',
     'bulk-data': 'Bulk Data',

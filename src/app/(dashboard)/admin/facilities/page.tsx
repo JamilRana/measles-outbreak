@@ -45,6 +45,7 @@ interface Facility {
   phone?: string;
   email?: string;
   isActive: boolean;
+  reportingSource?: "AGGREGATE" | "INDIVIDUAL_API";
   _count?: { users: number };
 }
 
@@ -290,7 +291,7 @@ export default function FacilityManagementPage() {
             </button>
           )}
           <div className="relative group w-full md:w-72">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-600 group-focus-within:text-indigo-500 transition-colors" />
             <input
               type="text"
               placeholder="Search facilities..."
@@ -312,9 +313,9 @@ export default function FacilityManagementPage() {
       </div>
 
       {/* Facilities Registry Filter Toolbar */}
-      <div className="flex flex-wrap items-center gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+      <div className="flex flex-wrap items-center gap-4 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
         <div className="flex-1 min-w-[200px]">
-          <label className="text-[9px] font-black text-slate-400 uppercase tracking-wider block mb-1.5 ml-1">Search Facilities</label>
+          <label className="text-[9px] font-black text-slate-600 uppercase tracking-wider block mb-1.5 ml-1">Search Facilities</label>
           <div className="relative group">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300 group-focus-within:text-indigo-500 transition-colors" />
             <input
@@ -328,7 +329,7 @@ export default function FacilityManagementPage() {
         </div>
 
         <div className="min-w-[150px]">
-          <label className="text-[9px] font-black text-slate-400 uppercase tracking-wider block mb-1.5 ml-1">Division</label>
+          <label className="text-[9px] font-black text-slate-600 uppercase tracking-wider block mb-1.5 ml-1">Division</label>
           <select
             value={selectedDivision}
             onChange={(e) => { setSelectedDivision(e.target.value); setSelectedDistrict(""); }}
@@ -340,7 +341,7 @@ export default function FacilityManagementPage() {
         </div>
 
         <div className="min-w-[150px]">
-          <label className="text-[9px] font-black text-slate-400 uppercase tracking-wider block mb-1.5 ml-1">District</label>
+          <label className="text-[9px] font-black text-slate-600 uppercase tracking-wider block mb-1.5 ml-1">District</label>
           <select
             value={selectedDistrict}
             onChange={(e) => setSelectedDistrict(e.target.value)}
@@ -355,7 +356,7 @@ export default function FacilityManagementPage() {
         </div>
 
         <div className="min-w-[120px]">
-          <label className="text-[9px] font-black text-slate-400 uppercase tracking-wider block mb-1.5 ml-1">Active Status</label>
+          <label className="text-[9px] font-black text-slate-600 uppercase tracking-wider block mb-1.5 ml-1">Active Status</label>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as any)}
@@ -377,7 +378,7 @@ export default function FacilityManagementPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -422,7 +423,7 @@ export default function FacilityManagementPage() {
                       {fac.facilityTypeRel?.name && (
                         <>
                           <span className="w-1 h-1 rounded-full bg-slate-200" />
-                          <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider bg-slate-50 px-2 py-0.5 rounded-md border border-slate-100">{fac.facilityTypeRel.name}</span>
+                          <span className="text-[9px] font-black text-slate-600 uppercase tracking-wider bg-slate-50 px-2 py-0.5 rounded-md border border-slate-100">{fac.facilityTypeRel.name}</span>
                         </>
                       )}
                     </div>
@@ -438,14 +439,19 @@ export default function FacilityManagementPage() {
                   <td className="px-6 py-5 text-center">
                     <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-full text-xs font-bold">{fac._count?.users || 0} Accounts</span>
                   </td>
-                  <td className="px-6 py-5 text-center">
-                    <div className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${fac.isActive ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
+                  <td className="px-6 py-5 text-center space-y-1">
+                    <div className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md border text-[11px] font-semibold ${fac.isActive ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-800 border-rose-200'}`}>
                       {fac.isActive ? 'Active' : 'Inactive'}
                     </div>
+                    {fac.reportingSource === 'INDIVIDUAL_API' && (
+                      <div className="text-[10px] font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 inline-block">
+                        Individual API
+                      </div>
+                    )}
                   </td>
                   {canManage && (
                     <td className="px-8 py-5 text-right flex items-center justify-end gap-2">
-                      <button onClick={() => openEditModal(fac)} className="p-2 text-slate-400 hover:text-indigo-600 rounded-xl transition-all">
+                      <button onClick={() => openEditModal(fac)} className="p-2 text-slate-600 hover:text-indigo-600 rounded-xl transition-all">
                         <Pencil className="w-5 h-5" />
                       </button>
                       <button
@@ -466,7 +472,7 @@ export default function FacilityManagementPage() {
         {/* Navigation Console */}
         <div className="px-8 py-6 bg-slate-50/50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex flex-col items-center sm:items-start">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Navigation Console</p>
+            <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Navigation Console</p>
             <p className="text-sm font-black text-slate-700 tracking-tight mt-0.5 font-sans">
               Showing <b>{filteredFacilities.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1} - {Math.min(currentPage * itemsPerPage, filteredFacilities.length)}</b> of <b>{filteredFacilities.length}</b> units
             </p>
@@ -476,13 +482,13 @@ export default function FacilityManagementPage() {
             <button
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="w-11 h-11 flex items-center justify-center bg-white border border-slate-200 rounded-2xl text-slate-400 hover:text-indigo-600 disabled:opacity-40 transition-all shadow-sm active:scale-95"
+              className="w-11 h-11 flex items-center justify-center bg-white border border-slate-200 rounded-2xl text-slate-600 hover:text-indigo-600 disabled:opacity-40 transition-all shadow-sm active:scale-95"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-1.5 px-3">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest font-sans">
+              <span className="text-[10px] font-bold text-slate-600 uppercase tracking-widest font-sans">
                 Page {currentPage} / {Math.ceil(filteredFacilities.length / itemsPerPage) || 1}
               </span>
             </div>
@@ -490,7 +496,7 @@ export default function FacilityManagementPage() {
             <button
               onClick={() => setCurrentPage(p => Math.min(Math.ceil(filteredFacilities.length / itemsPerPage), p + 1))}
               disabled={currentPage >= Math.ceil(filteredFacilities.length / itemsPerPage)}
-              className="w-11 h-11 flex items-center justify-center bg-white border border-slate-200 rounded-2xl text-slate-400 hover:text-indigo-600 disabled:opacity-40 transition-all shadow-sm active:scale-95"
+              className="w-11 h-11 flex items-center justify-center bg-white border border-slate-200 rounded-2xl text-slate-600 hover:text-indigo-600 disabled:opacity-40 transition-all shadow-sm active:scale-95"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -501,10 +507,10 @@ export default function FacilityManagementPage() {
       <AnimatePresence>
         {showModal && (
           <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto pt-16 md:pt-24">
-            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden">
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="w-full max-w-2xl bg-white rounded-xl shadow-2xl overflow-hidden">
               <div className="flex items-center justify-between px-8 py-6 border-b border-slate-100">
                 <h2 className="text-xl font-bold text-slate-900">{editingId ? "Edit Facility" : "Register Facility"}</h2>
-                <button onClick={() => setShowModal(false)} className="p-2 text-slate-400 hover:bg-slate-50 rounded-xl transition-all"><X /></button>
+                <button onClick={() => setShowModal(false)} className="p-2 text-slate-600 hover:bg-slate-50 rounded-xl transition-all"><X /></button>
               </div>
               <form onSubmit={handleSubmit} className="p-8 space-y-6 max-h-[70vh] overflow-y-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

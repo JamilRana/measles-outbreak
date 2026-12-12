@@ -45,6 +45,20 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Facility not found" }, { status: 404 });
     }
 
+    if (
+      facility.reportingSource === "INDIVIDUAL_API" &&
+      (!facility.migratedAt || reportingDate >= facility.migratedAt)
+    ) {
+      return NextResponse.json({
+        open: false,
+        type: "MIGRATED_TO_INDIVIDUAL",
+        details: {
+          name: "Individual Surveillance System",
+          message: "This facility's data is now synced automatically from the Individual Surveillance System.",
+        },
+      });
+    }
+
     // Check SubmissionWindows first
     const submissionWindows = await prisma.submissionWindow.findMany({
       where: { outbreakId, isActive: true },

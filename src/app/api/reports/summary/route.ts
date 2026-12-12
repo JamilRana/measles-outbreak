@@ -103,10 +103,11 @@ export async function GET(req: NextRequest) {
         Prisma.sql`COALESCE(SUM(COALESCE(NULLIF(r."dataSnapshot"->>${key}, '')::numeric, 0)), 0) AS ${Prisma.raw(`"${key}"`)}`
       );
 
-      // Shared filter conditions for consistency
+      // Shared filter conditions for consistency (exclude post-cutover aggregate reports from migrated facilities)
       const whereClause = Prisma.sql`
         WHERE r."outbreakId" = ${outbreakId}
           AND (r.status = 'PUBLISHED' OR (${isAdmin} AND r.status = 'SUBMITTED'))
+          AND (f."reportingSource" = 'AGGREGATE' OR f."migratedAt" IS NULL OR r."periodStart"::date < f."migratedAt"::date)
           AND (${vDate}::text IS NULL OR r."periodStart"::date = ${vDate}::date)
           AND (${vFrom}::text IS NULL OR r."periodStart"::date >= ${vFrom}::date)
           AND (${vTo}::text IS NULL OR r."periodStart"::date <= ${vTo}::date)
@@ -161,10 +162,80 @@ export async function GET(req: NextRequest) {
         breakdownResource[row.groupKey] = rowData;
       }
 
+      // Merge Individual Surveillance (ExternalDailyReport) under each district's Civil Surgeon Office
+      let externalReportCount = 0;
+      let targetFacilityDistrict = district;
+      let includeExternalForFacility = !facilityId;
+
+      if (facilityId) {
+        const fac = await prisma.facility.findUnique({
+          where: { id: facilityId },
+          select: { district: true, facilityName: true, reportingSource: true },
+        });
+        if (fac && fac.facilityName.toLowerCase().includes('civil surgeon office')) {
+          includeExternalForFacility = true;
+          targetFacilityDistrict = fac.district;
+        }
+      }
+
+      if (includeExternalForFacility) {
+        const extGroupCol =
+          groupBy === 'district'
+            ? 'e.district'
+            : groupBy === 'facility' || district || facilityId
+            ? `COALESCE((SELECT f2."facilityName" FROM "Facility" f2 WHERE f2.district = e.district AND f2."facilityName" ILIKE '%Civil Surgeon Office%' LIMIT 1), e.district || ' Civil Surgeon Office')`
+            : division
+            ? 'e.district'
+            : 'e.division';
+
+        const extRows: any[] = await prisma.$queryRaw`
+          SELECT
+            ${Prisma.raw(extGroupCol)} AS "groupKey",
+            COALESCE(SUM(e."suspected24h"), 0)::int AS "suspected24h",
+            COALESCE(SUM(e."confirmed24h"), 0)::int AS "confirmed24h",
+            COALESCE(SUM(e."admitted24h"), 0)::int AS "admitted24h",
+            COALESCE(SUM(e."discharged24h"), 0)::int AS "discharged24h",
+            COALESCE(SUM(e."discharged24h"), 0)::int AS "recovered24h",
+            COALESCE(SUM(e."confirmedDeath24h"), 0)::int AS "confirmedDeath24h",
+            COALESCE(SUM(e."suspectedDeath24h"), 0)::int AS "suspectedDeath24h",
+            COUNT(e.id)::int AS "reportCount"
+          FROM "ExternalDailyReport" e
+          WHERE e."outbreakId" = ${outbreakId}
+            AND EXISTS (
+              SELECT 1 FROM "MigratedDistrict" m
+              WHERE m."isActive" = true
+                AND m.district = e.district
+                AND e."reportDate"::date >= m."cutoverDate"::date
+            )
+            AND (${vDate}::text IS NULL OR e."reportDate"::date = ${vDate}::date)
+            AND (${vFrom}::text IS NULL OR e."reportDate"::date >= ${vFrom}::date)
+            AND (${vTo}::text IS NULL OR e."reportDate"::date <= ${vTo}::date)
+            AND (${division}::text = '' OR e.division = ${division})
+            AND (${targetFacilityDistrict}::text = '' OR e.district = ${targetFacilityDistrict})
+          GROUP BY ${Prisma.raw(extGroupCol)}
+        `;
+
+        for (const ext of extRows) {
+          if (!ext.groupKey) continue;
+          externalReportCount += Number(ext.reportCount) || 0;
+          if (!breakdownResource[ext.groupKey]) {
+            breakdownResource[ext.groupKey] = {};
+            fieldsToAggregate.forEach(key => {
+              breakdownResource[ext.groupKey][key] = 0;
+            });
+          }
+          fieldsToAggregate.forEach(key => {
+            const val = Number(ext[key]) || 0;
+            totalsResource[key] = (totalsResource[key] || 0) + val;
+            breakdownResource[ext.groupKey][key] = (breakdownResource[ext.groupKey][key] || 0) + val;
+          });
+        }
+      }
+
       return {
         totals: totalsResource,
         breakdown: breakdownResource,
-        debug: { reportCount: Number(t.reportCount) || 0 }
+        debug: { reportCount: (Number(t.reportCount) || 0) + externalReportCount }
       };
     }, 900); // 15 mins cache
 

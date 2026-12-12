@@ -27,13 +27,13 @@ export default function LandingHero() {
                 DGHS Bangladesh Surveillance
               </span>
               <h1 className="text-4xl tracking-tight font-black text-slate-900 sm:text-5xl md:text-6xl lg:text-7xl leading-tight">
-                Monitoring Measles <br />
+                Monitoring Outbreaks <br />
                 <span className="text-teal-700">
                   Across Districts
                 </span>
               </h1>
               <p className="mt-6 text-lg text-slate-500 sm:text-xl lg:text-lg xl:text-xl leading-relaxed max-w-2xl">
-                A unified platform for real-time reporting, monitoring, and analysis of measles outbreaks. Empowering healthcare facilities with data-driven surveillance.
+                Centralized reporting, monitoring, and epidemiological analysis for outbreak response across health facilities.
               </p>
               
               <div className="mt-10 flex flex-col sm:flex-row gap-4 sm:justify-center lg:justify-start">
@@ -77,7 +77,7 @@ export default function LandingHero() {
               transition={{ duration: 0.7, delay: 0.2 }}
               className="relative p-4 rounded-[2.5rem] bg-slate-100/80 border border-slate-200/80 shadow-inner"
             >
-              <div className="bg-white rounded-[2rem] shadow-2xl overflow-hidden border border-slate-100">
+              <div className="bg-white rounded-xl shadow-2xl overflow-hidden border border-slate-100">
                 <div className="p-6 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 rounded-full bg-red-400"></div>
@@ -88,9 +88,9 @@ export default function LandingHero() {
                 </div>
                 <div className="p-8 space-y-6">
                   <div className="space-y-4">
-                    <div className="h-6 w-3/4 bg-slate-100 rounded-full animate-pulse"></div>
+                    <div className="h-6 w-3/4 bg-slate-100 rounded-full"></div>
                     <div className="h-32 w-full bg-indigo-50 rounded-2xl flex items-center justify-center">
-                      <Activity className="w-12 h-12 text-indigo-200 animate-pulse" />
+                      <Activity className="w-12 h-12 text-indigo-300" />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-4">

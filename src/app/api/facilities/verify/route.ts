@@ -21,6 +21,8 @@ export async function GET(request: Request) {
         district: true,
         upazila: true,
         isActive: true,
+        reportingSource: true,
+        migratedAt: true,
       },
     });
 
@@ -30,6 +32,13 @@ export async function GET(request: Request) {
 
     if (!facility.isActive) {
       return NextResponse.json({ error: "This facility is inactive" }, { status: 400 });
+    }
+
+    if (facility.reportingSource === "INDIVIDUAL_API") {
+      return NextResponse.json(
+        { error: "This facility has moved to Individual Surveillance reporting and no longer submits daily aggregate reports." },
+        { status: 400 }
+      );
     }
 
     return NextResponse.json(facility);

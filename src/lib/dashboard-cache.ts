@@ -44,6 +44,7 @@ export function getCachedSummary(
         JOIN "Facility" f ON f.id = r."facilityId"
         WHERE r."outbreakId" = ${outbreakId}
           AND r.status = 'PUBLISHED'
+          AND (f."reportingSource" = 'AGGREGATE' OR f."migratedAt" IS NULL OR r."periodStart"::date < f."migratedAt"::date)
           AND (${vDate}::text IS NULL OR r."periodStart"::date = ${vDate}::date)
           AND (${vFrom}::text IS NULL OR r."periodStart"::date >= ${vFrom}::date)
           AND (${vTo}::text IS NULL OR r."periodStart"::date <= ${vTo}::date)
@@ -51,16 +52,39 @@ export function getCachedSummary(
           AND (${district}::text = '' OR f.district = ${district})
       `;
 
+      const extTotalsResult: any[] = await prisma.$queryRaw`
+        SELECT
+          COALESCE(SUM(e."suspected24h"), 0) AS "suspected24h",
+          COALESCE(SUM(e."confirmed24h"), 0) AS "confirmed24h",
+          COALESCE(SUM(e."admitted24h"), 0) AS "admitted24h",
+          COALESCE(SUM(e."discharged24h"), 0) AS "discharged24h",
+          COALESCE(SUM(e."confirmedDeath24h"), 0) AS "confirmedDeath24h",
+          COALESCE(SUM(e."suspectedDeath24h"), 0) AS "suspectedDeath24h",
+          COUNT(e.id)::int AS "reportCount"
+        FROM "ExternalDailyReport" e
+        WHERE e."outbreakId" = ${outbreakId}
+          AND EXISTS (
+            SELECT 1 FROM "MigratedDistrict" m
+            WHERE m."isActive" = true AND m.district = e.district AND e."reportDate"::date >= m."cutoverDate"::date
+          )
+          AND (${vDate}::text IS NULL OR e."reportDate"::date = ${vDate}::date)
+          AND (${vFrom}::text IS NULL OR e."reportDate"::date >= ${vFrom}::date)
+          AND (${vTo}::text IS NULL OR e."reportDate"::date <= ${vTo}::date)
+          AND (${division}::text = '' OR e.division = ${division})
+          AND (${district}::text = '' OR e.district = ${district})
+      `;
+
       const t = totalsResult[0] || {};
+      const e = extTotalsResult[0] || {};
       return {
-        suspected24h: Number(t.suspected24h) || 0,
-        confirmed24h: Number(t.confirmed24h) || 0,
-        admitted24h: Number(t.admitted24h) || 0,
-        discharged24h: Number(t.discharged24h) || 0,
-        confirmedDeath24h: Number(t.confirmedDeath24h) || 0,
-        suspectedDeath24h: Number(t.suspectedDeath24h) || 0,
+        suspected24h: (Number(t.suspected24h) || 0) + (Number(e.suspected24h) || 0),
+        confirmed24h: (Number(t.confirmed24h) || 0) + (Number(e.confirmed24h) || 0),
+        admitted24h: (Number(t.admitted24h) || 0) + (Number(e.admitted24h) || 0),
+        discharged24h: (Number(t.discharged24h) || 0) + (Number(e.discharged24h) || 0),
+        confirmedDeath24h: (Number(t.confirmedDeath24h) || 0) + (Number(e.confirmedDeath24h) || 0),
+        suspectedDeath24h: (Number(t.suspectedDeath24h) || 0) + (Number(e.suspectedDeath24h) || 0),
         serumSent24h: Number(t.serumSent24h) || 0,
-        reportCount: Number(t.reportCount) || 0,
+        reportCount: (Number(t.reportCount) || 0) + (Number(e.reportCount) || 0),
       };
     },
     [cacheKey],
@@ -82,21 +106,41 @@ export function getCachedTimeseries(
       const district = geoFilter.district || '';
 
       const result: any[] = await prisma.$queryRaw`
-        SELECT
-          r."periodStart"::date AS date,
-          COALESCE(SUM(COALESCE(NULLIF(r."dataSnapshot"->>'suspected24h', '')::numeric, 0)), 0) AS suspected,
-          COALESCE(SUM(COALESCE(NULLIF(r."dataSnapshot"->>'confirmed24h', '')::numeric, 0)), 0) AS confirmed,
-          COALESCE(SUM(COALESCE(NULLIF(r."dataSnapshot"->>'confirmedDeath24h', '')::numeric, 0)), 0) +
-          COALESCE(SUM(COALESCE(NULLIF(r."dataSnapshot"->>'suspectedDeath24h', '')::numeric, 0)), 0) AS deaths,
-          COALESCE(SUM(COALESCE(NULLIF(r."dataSnapshot"->>'admitted24h', '')::numeric, 0)), 0) AS hospitalized
-        FROM "Report" r
-        JOIN "Facility" f ON f.id = r."facilityId"
-        WHERE r."outbreakId" = ${outbreakId}
-          AND r.status = 'PUBLISHED'
-          AND r."periodStart" >= NOW() - INTERVAL '1 day' * ${days}
-          AND (${division}::text = '' OR f.division = ${division})
-          AND (${district}::text = '' OR f.district = ${district})
-        GROUP BY r."periodStart"::date
+        SELECT date, SUM(suspected) AS suspected, SUM(confirmed) AS confirmed, SUM(deaths) AS deaths, SUM(hospitalized) AS hospitalized
+        FROM (
+          SELECT
+            r."periodStart"::date AS date,
+            COALESCE(NULLIF(r."dataSnapshot"->>'suspected24h', '')::numeric, 0) AS suspected,
+            COALESCE(NULLIF(r."dataSnapshot"->>'confirmed24h', '')::numeric, 0) AS confirmed,
+            COALESCE(NULLIF(r."dataSnapshot"->>'confirmedDeath24h', '')::numeric, 0) +
+            COALESCE(NULLIF(r."dataSnapshot"->>'suspectedDeath24h', '')::numeric, 0) AS deaths,
+            COALESCE(NULLIF(r."dataSnapshot"->>'admitted24h', '')::numeric, 0) AS hospitalized
+          FROM "Report" r
+          JOIN "Facility" f ON f.id = r."facilityId"
+          WHERE r."outbreakId" = ${outbreakId}
+            AND r.status = 'PUBLISHED'
+            AND (f."reportingSource" = 'AGGREGATE' OR f."migratedAt" IS NULL OR r."periodStart"::date < f."migratedAt"::date)
+            AND r."periodStart" >= NOW() - INTERVAL '1 day' * ${days}
+            AND (${division}::text = '' OR f.division = ${division})
+            AND (${district}::text = '' OR f.district = ${district})
+          UNION ALL
+          SELECT
+            e."reportDate"::date AS date,
+            e."suspected24h"::numeric AS suspected,
+            e."confirmed24h"::numeric AS confirmed,
+            (e."confirmedDeath24h" + e."suspectedDeath24h")::numeric AS deaths,
+            e."admitted24h"::numeric AS hospitalized
+          FROM "ExternalDailyReport" e
+          WHERE e."outbreakId" = ${outbreakId}
+            AND EXISTS (
+              SELECT 1 FROM "MigratedDistrict" m
+              WHERE m."isActive" = true AND m.district = e.district AND e."reportDate"::date >= m."cutoverDate"::date
+            )
+            AND e."reportDate" >= NOW() - INTERVAL '1 day' * ${days}
+            AND (${division}::text = '' OR e.division = ${division})
+            AND (${district}::text = '' OR e.district = ${district})
+        ) combined
+        GROUP BY date
         ORDER BY date ASC
       `;
 

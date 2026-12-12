@@ -124,11 +124,11 @@ export default function RecipientsPage() {
         </button>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50 text-slate-400 uppercase text-[10px] font-black tracking-widest">
+              <tr className="bg-slate-50 text-slate-600 uppercase text-[11px] font-bold tracking-wider">
                 <th className="px-8 py-5">Recipient Info</th>
                 <th className="px-8 py-5">Designation</th>
                 <th className="px-8 py-5">Organization</th>
@@ -203,7 +203,7 @@ export default function RecipientsPage() {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden"
+              className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden"
             >
               <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between">
                 <h2 className="text-xl font-bold text-slate-800">

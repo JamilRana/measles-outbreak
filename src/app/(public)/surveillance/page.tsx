@@ -10,7 +10,6 @@ import {
   ChevronRight, 
   ArrowRight,
   Target,
-  Zap,
   Globe,
   Users,
   LineChart as LineChartIcon
@@ -61,33 +60,17 @@ export default function LandingPage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-3xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-500/30 text-indigo-200 text-xs font-black uppercase tracking-widest mb-6"
-            >
-              <Zap className="w-3 h-3 text-indigo-400 fill-indigo-400" />
+            <p className="text-xs font-bold uppercase tracking-widest text-indigo-300 mb-4">
               National Surveillance Portal
-            </motion.div>
+            </p>
             
-            <motion.h1 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="text-4xl md:text-6xl font-black text-white tracking-tight leading-tight uppercase"
-            >
-              Real-time Outbreak <br/>
-              <span className="text-indigo-400 italic">Monitoring Platform</span>
-            </motion.h1>
+            <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight leading-tight">
+              Outbreak Surveillance &amp; Reporting Platform
+            </h1>
             
-            <motion.p 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="mt-6 text-lg text-indigo-100/70 font-medium max-w-2xl mx-auto"
-            >
-              Unified multi-disease surveillance engine for Bangladesh. Empowering public health decisions through dynamic data and interactive geolocation.
-            </motion.p>
+            <p className="mt-5 text-base md:text-lg text-indigo-100/80 font-normal max-w-2xl mx-auto">
+              Centralized disease surveillance and daily reporting portal for health facilities and district offices across Bangladesh.
+            </p>
 
             <motion.div 
               initial={{ opacity: 0, y: 20 }}

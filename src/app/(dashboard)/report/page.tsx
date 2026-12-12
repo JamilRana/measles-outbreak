@@ -102,15 +102,12 @@ export default function AuthenticatedReportPage() {
   if (session && !canSubmit) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-        <div className="bg-white p-12 rounded-[3rem] shadow-xl max-w-md text-center border border-slate-100 relative overflow-hidden">
-           <div className="absolute top-0 right-0 p-10 opacity-[0.03] -rotate-12">
-              <ShieldAlert className="w-48 h-48" />
+        <div className="bg-white p-8 rounded-xl shadow-xs max-w-md text-center border border-slate-200">
+           <div className="w-14 h-14 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center mx-auto mb-5">
+              <ShieldAlert className="w-7 h-7" />
            </div>
-           <div className="w-20 h-20 bg-rose-50 text-rose-500 rounded-3xl flex items-center justify-center mx-auto mb-8 relative z-10">
-              <ShieldAlert className="w-10 h-10" />
-           </div>
-           <h1 className="text-3xl font-black text-slate-800 mb-3 tracking-tight">Access Restricted</h1>
-           <p className="text-slate-500 font-medium mb-10 leading-relaxed">
+           <h1 className="text-xl font-bold text-slate-900 mb-2">Access Restricted</h1>
+           <p className="text-sm text-slate-600 mb-6 leading-relaxed">
               {isFacilityInactive ? (
                 <>Your facility (<b>{session.user.facilityName}</b>) does not currently have reporting access. Please contact the administrator.</>
               ) : (
@@ -119,7 +116,7 @@ export default function AuthenticatedReportPage() {
            </p>
            <button 
              onClick={() => window.location.href = '/dashboard'} 
-             className="bg-slate-900 hover:bg-black text-white px-10 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-slate-200 transition-all flex items-center justify-center gap-3 w-full"
+             className="bg-slate-900 hover:bg-black text-white px-6 py-3 rounded-lg font-semibold text-xs transition-colors flex items-center justify-center gap-2 w-full"
            >
               <ArrowLeft className="w-4 h-4" />
               Return to Dashboard

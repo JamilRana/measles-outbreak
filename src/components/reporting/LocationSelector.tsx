@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, Hospital, Navigation, ChevronDown } from 'lucide-react';
 import { DIVISIONS, DISTRICTS } from '@/lib/constants';
+import { BATCH_1_CANONICAL_DISTRICTS } from '@/lib/epi-locations';
 import { Facility } from '@/types/facility';
 import { useTranslation } from 'react-i18next';
 import {
@@ -28,10 +29,27 @@ export default function LocationSelector({ onSelect, disabled }: LocationSelecto
   const [searchQuery, setSearchQuery] = useState(''); // Tracking what the user types
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [loading, setLoading] = useState(false);
+  const [migratedDistricts, setMigratedDistricts] = useState<Set<string>>(
+    () => new Set(BATCH_1_CANONICAL_DISTRICTS)
+  );
 
-  const districts = useMemo(() => 
-    selectedDivision ? DISTRICTS[selectedDivision] || [] : [], 
-    [selectedDivision]
+  useEffect(() => {
+    fetch('/api/public/migrated-districts')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.districts && Array.isArray(d.districts)) {
+          setMigratedDistricts(new Set(d.districts));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const districts = useMemo(
+    () =>
+      selectedDivision
+        ? (DISTRICTS[selectedDivision] || []).filter((d) => !migratedDistricts.has(d))
+        : [],
+    [selectedDivision, migratedDistricts]
   );
 
   // Filter facilities based on search query

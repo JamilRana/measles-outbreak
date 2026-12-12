@@ -621,20 +621,15 @@ export default function BulletinPage() {
             <div className="w-16 h-16 border-4 border-slate-50 border-b-rose-500 rounded-full animate-spin-reverse" />
           </div>
         </div>
-        <div className="text-center space-y-3">
-          <div className="flex items-center justify-center gap-2">
-            <span className="w-2 h-2 bg-indigo-600 rounded-full animate-pulse [animation-delay:-0.3s]"></span>
-            <span className="w-2 h-2 bg-indigo-500 rounded-full animate-pulse [animation-delay:-0.15s]"></span>
-            <span className="w-2 h-2 bg-indigo-400 rounded-full animate-pulse"></span>
-          </div>
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.5em] animate-pulse">
+        <div className="text-center space-y-2">
+          <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
             {t('bulletin.nationalSurveillance')}
           </p>
           <div className="space-y-1">
-            <p className="text-lg font-black text-slate-900 tracking-tight">
+            <p className="text-lg font-bold text-slate-900 tracking-tight">
               {t('bulletin.generatingBulletin')}
             </p>
-            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest italic">
+            <p className="text-xs text-slate-500">
               {t('bulletin.authenticating')}
             </p>
           </div>

@@ -90,7 +90,7 @@ export default function ExportDossierModal({
 
       const blob = await res.blob();
       const contentDisposition = res.headers.get("content-disposition");
-      let filename = `dghs_measles_${format === "csv" ? "stata.csv" : "dossier.xlsx"}`;
+      let filename = `dghs_outbreak_${format === "csv" ? "stata.csv" : "dossier.xlsx"}`;
       if (contentDisposition) {
         const match = contentDisposition.match(/filename="?([^"]+)"?/);
         if (match?.[1]) filename = match[1];

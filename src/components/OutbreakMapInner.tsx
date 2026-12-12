@@ -3,7 +3,7 @@
 import React, { useMemo, useCallback, useEffect, useState, useRef } from 'react';
 import { MapContainer, GeoJSON, useMap } from 'react-leaflet';
 import type { Layer, LeafletMouseEvent, PathOptions } from 'leaflet';
-import { MapPin, ArrowLeft, Sparkles } from 'lucide-react';
+import { MapPin, ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import bdGeoJsonRaw from '@/data/bangladesh-districts.json';
 import { normalizeDistrictName, normalizeDivisionName } from '@/lib/bd-districts';
@@ -609,7 +609,6 @@ export default function OutbreakMapInner({
       {/* 4. Bottom-Left Context Guidance Pill (Image 2 pattern) */}
       <div className="absolute bottom-4 left-4 z-20 pointer-events-none">
         <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-full text-[11px] font-semibold text-slate-600 shadow-sm">
-          <Sparkles className="w-3.5 h-3.5 text-blue-500" />
           <span>
             {selectedDistrict
               ? (i18n.language === 'bn' ? 'জুম আউট করতে অন্য জেলা বা পেছনে ক্লিক করুন' : 'Click another district or Back to zoom out')

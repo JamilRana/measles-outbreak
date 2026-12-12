@@ -55,7 +55,7 @@ export default function SimpleHeader({ settings, deadlineInfo, windowStatus, sel
 
     return {
       label: 'Reporting window open',
-      message: `Submit daily data by ${String(settings.cutoffHour).padStart(2, '0')}:${String(settings.cutoffMinute).padStart(2, '0')} BST · Measles 2026`,
+      message: `Submit daily data by ${String(settings.cutoffHour).padStart(2, '0')}:${String(settings.cutoffMinute).padStart(2, '0')} BST · Active Outbreak`,
       color: 'bg-[#EBF5EA] text-[#3E7B3A]',
       dot: 'bg-[#3E7B3A]',
       icon: CheckCircle2

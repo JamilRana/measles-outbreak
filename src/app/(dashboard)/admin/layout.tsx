@@ -39,7 +39,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (session && !canAccessAdmin) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-        <div className="bg-white p-12 rounded-[3rem] shadow-xl max-w-md text-center border border-slate-100 relative overflow-hidden">
+        <div className="bg-white p-12 rounded-xl shadow-xl max-w-md text-center border border-slate-100 relative overflow-hidden">
            <div className="absolute top-0 right-0 p-10 opacity-[0.03] -rotate-12">
               <ShieldAlert className="w-48 h-48" />
            </div>

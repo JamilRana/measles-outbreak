@@ -29,6 +29,8 @@ model Facility {
   phone             String?
   email             String?
   isActive          Boolean            @default(true)
+  reportingSource   ReportingSource    @default(AGGREGATE)
+  migratedAt        DateTime?
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
   backlogSlots      BacklogSlot[]
@@ -41,6 +43,7 @@ model Facility {
   @@index([district])
   @@index([facilityCode])
   @@index([facilityTypeId])
+  @@index([reportingSource])
 }
 
 model User {
@@ -105,6 +108,7 @@ model Outbreak {
   disease               Disease            @relation(fields: [diseaseId], references: [id])
   reports               Report[]
   windows               SubmissionWindow[]
+  externalDailyReports  ExternalDailyReport[]
 
   @@index([diseaseId])
   @@index([status])
@@ -319,4 +323,49 @@ enum ReportStatus {
   SUBMITTED
   PUBLISHED
   LOCKED
+}
+
+enum ReportingSource {
+  AGGREGATE
+  INDIVIDUAL_API
+}
+
+model MigratedDistrict {
+  id                String   @id @default(cuid())
+  epiDistrictId     Int      @unique
+  epiLocationName   String
+  isCityCorporation Boolean  @default(false)
+  division          String
+  district          String
+  cutoverDate       DateTime
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([division])
+  @@index([district])
+  @@index([isActive, cutoverDate])
+}
+
+model ExternalDailyReport {
+  id                String   @id @default(cuid())
+  outbreakId        String
+  division          String
+  district          String
+  reportDate        DateTime
+  suspected24h      Int      @default(0)
+  confirmed24h      Int      @default(0)
+  admitted24h       Int      @default(0)
+  discharged24h     Int      @default(0)
+  suspectedDeath24h Int      @default(0)
+  confirmedDeath24h Int      @default(0)
+  sourceBreakdown   Json     @default("[]")
+  syncedAt          DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  outbreak          Outbreak @relation(fields: [outbreakId], references: [id], onDelete: Cascade)
+
+  @@unique([outbreakId, district, reportDate])
+  @@index([outbreakId, reportDate])
+  @@index([division, district])
 }

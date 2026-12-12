@@ -22,7 +22,7 @@ export async function GET(req: Request) {
     const yesterday = subDays(new Date(), 1);
     const dateStr = format(yesterday, "yyyy-MM-dd");
 
-    const reports = await prisma.report.findMany({
+    const rawReports = await prisma.report.findMany({
       where: {
         periodStart: {
           gte: startOfDay(yesterday),
@@ -36,11 +36,62 @@ export async function GET(req: Request) {
             facilityName: true,
             division: true,
             district: true,
+            reportingSource: true,
+            migratedAt: true,
           }
         }
       },
       orderBy: { periodStart: 'desc' },
     });
+
+    const reports: any[] = rawReports.filter((r) => {
+      if (r.facility?.reportingSource === "INDIVIDUAL_API") {
+        const migDate = r.facility.migratedAt?.toISOString().split("T")[0];
+        if (!migDate || dateStr >= migDate) return false;
+      }
+      return true;
+    });
+
+    const [extReports, migratedDistricts] = await Promise.all([
+      prisma.externalDailyReport.findMany({
+        where: {
+          reportDate: {
+            gte: startOfDay(yesterday),
+            lte: endOfDay(yesterday),
+          },
+        },
+        orderBy: [{ division: "asc" }, { district: "asc" }],
+      }),
+      prisma.migratedDistrict.findMany({
+        where: { isActive: true },
+        select: { district: true, cutoverDate: true },
+      }),
+    ]);
+
+    const cutoverByDist = new Map(
+      migratedDistricts.map((m) => [m.district, m.cutoverDate.toISOString().split("T")[0]])
+    );
+
+    for (const e of extReports) {
+      const cutover = cutoverByDist.get(e.district);
+      if (!cutover || dateStr < cutover) continue;
+      reports.push({
+        facility: {
+          facilityName: `${e.district} Civil Surgeon Office`,
+          division: e.division,
+          district: e.district,
+        },
+        dataSnapshot: {
+          suspected24h: e.suspected24h,
+          confirmed24h: e.confirmed24h,
+          suspectedDeath24h: e.suspectedDeath24h,
+          confirmedDeath24h: e.confirmedDeath24h,
+          admitted24h: e.admitted24h,
+          discharged24h: e.discharged24h,
+          serumSent24h: 0,
+        },
+      });
+    }
 
     if (reports.length === 0) {
       return NextResponse.json({ message: "No reports to send for yesterday." });

@@ -290,7 +290,7 @@ export default function UnifiedReportForm({
   // Draft Auto-save to localStorage
   useEffect(() => {
     if (typeof window !== 'undefined' && mode === 'CREATE' && facilityId && selectedDate) {
-      const draftKey = `measles_draft_${facilityId}_${selectedDate}`;
+      const draftKey = `outbreak_draft_${outbreakId}_${facilityId}_${selectedDate}`;
       const timer = setTimeout(() => {
         try {
           if (Object.keys(formData).some(k => formData[k] !== '')) {
@@ -308,7 +308,7 @@ export default function UnifiedReportForm({
   // Draft Recovery from localStorage on initial load
   useEffect(() => {
     if (typeof window !== 'undefined' && mode === 'CREATE' && facilityId && selectedDate) {
-      const draftKey = `measles_draft_${facilityId}_${selectedDate}`;
+      const draftKey = `outbreak_draft_${outbreakId}_${facilityId}_${selectedDate}`;
       try {
         const savedDraft = localStorage.getItem(draftKey);
         if (savedDraft) {
@@ -326,7 +326,7 @@ export default function UnifiedReportForm({
 
   const handleClearDraft = () => {
     if (typeof window !== 'undefined' && facilityId && selectedDate) {
-      localStorage.removeItem(`measles_draft_${facilityId}_${selectedDate}`);
+      localStorage.removeItem(`outbreak_draft_${outbreakId}_${facilityId}_${selectedDate}`);
       setDraftSavedAt(null);
       const empty: Record<string, string> = {};
       fields.forEach(f => { empty[f.fieldKey] = ''; });
@@ -428,7 +428,7 @@ export default function UnifiedReportForm({
       if (res.ok) {
         try {
           if (typeof window !== 'undefined' && facilityId && selectedDate) {
-            localStorage.removeItem(`measles_draft_${facilityId}_${selectedDate}`);
+            localStorage.removeItem(`outbreak_draft_${outbreakId}_${facilityId}_${selectedDate}`);
           }
         } catch (e) {
           console.warn("Failed to auto-save local draft:", e);
@@ -476,9 +476,9 @@ export default function UnifiedReportForm({
 
   if (!outbreakId) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 opacity-40">
-        <Activity className="w-10 h-10 mb-4 animate-pulse" />
-        <p className="text-sm font-bold uppercase tracking-widest text-slate-400">Select Outbreak Context</p>
+      <div className="flex flex-col items-center justify-center py-20 opacity-50">
+        <Activity className="w-10 h-10 mb-4 text-slate-400" />
+        <p className="text-sm font-semibold text-slate-500">Select an outbreak to continue</p>
       </div>
     );
   }
@@ -732,7 +732,7 @@ export default function UnifiedReportForm({
             {mode === 'CREATE' && (
               <div className="flex items-center justify-between px-4 py-2.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-500">
                 <div className="flex items-center gap-2">
-                  <div className={`w-2 h-2 rounded-full ${draftSavedAt ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}`} />
+                  <div className={`w-2 h-2 rounded-full ${draftSavedAt ? 'bg-emerald-500' : 'bg-slate-300'}`} />
                   <span className="font-medium">
                     {draftSavedAt ? `Draft auto-saved: ${draftSavedAt}` : 'Local auto-save ready'}
                   </span>
