@@ -8,9 +8,9 @@ services:
     env_file:
       - .env
     environment:
-      - DATABASE_URL=postgresql://postgres:postgres@db:5432/measles_db?schema=public
-      - REDIS_URL=redis://redis-master:6379
-      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET:-your_secret_here_change_in_production}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-measles_db}?schema=public
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis-master:6379
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
       - NEXTAUTH_URL=${NEXTAUTH_URL:-http://localhost:3000}
       - NODE_ENV=production
     depends_on:
@@ -35,16 +35,18 @@ services:
       -c work_mem=8MB
       -c min_wal_size=1GB
       -c max_wal_size=4GB
+    env_file:
+      - .env
     environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=measles_db
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB:-measles_db}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -52,21 +54,25 @@ services:
 
   redis-master:
     image: redis:7-alpine
-    command: redis-server --appendonly yes
+    env_file:
+      - .env
+    command: sh -c "redis-server --appendonly yes --requirepass $${REDIS_PASSWORD}"
     ports:
       - "127.0.0.1:6379:6379"
     volumes:
       - redis_master_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep PONG"]
       interval: 5s
-      timeout: 5s
+      timeout: 3s
       retries: 5
     restart: always
 
   redis-replica-1:
     image: redis:7-alpine
-    command: redis-server --replicaof redis-master 6379
+    env_file:
+      - .env
+    command: sh -c "redis-server --replicaof redis-master 6379 --masterauth $${REDIS_PASSWORD} --requirepass $${REDIS_PASSWORD}"
     depends_on:
       redis-master:
         condition: service_healthy
@@ -76,7 +82,9 @@ services:
 
   redis-replica-2:
     image: redis:7-alpine
-    command: redis-server --replicaof redis-master 6379
+    env_file:
+      - .env
+    command: sh -c "redis-server --replicaof redis-master 6379 --masterauth $${REDIS_PASSWORD} --requirepass $${REDIS_PASSWORD}"
     depends_on:
       redis-master:
         condition: service_healthy
