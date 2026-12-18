@@ -24,6 +24,7 @@ interface ExportDossierModalProps {
 }
 
 type TimePreset = "today" | "yesterday" | "last7" | "last30" | "month" | "range" | "all";
+type ExportGroupBy = "division" | "district" | "facility" | "raw";
 
 export default function ExportDossierModal({
   isOpen,
@@ -34,7 +35,8 @@ export default function ExportDossierModal({
 }: ExportDossierModalProps) {
   const [mounted, setMounted] = useState(false);
   const [format, setFormat] = useState<"xlsx" | "csv">("xlsx");
-  const [preset, setPreset] = useState<TimePreset>("last30");
+  const [groupBy, setGroupBy] = useState<ExportGroupBy>("division");
+  const [preset, setPreset] = useState<TimePreset>("today");
   const [selectedMonth, setSelectedMonth] = useState<string>("2026-04");
   const [startDate, setStartDate] = useState<string>("");
   const [endDate, setEndDate] = useState<string>("");
@@ -50,12 +52,19 @@ export default function ExportDossierModal({
 
   useEffect(() => {
     if (isOpen) {
+      setDivision(defaultDivision || "");
+      setDistrict(defaultDistrict || "");
+      if (defaultDistrict) {
+        setGroupBy("facility");
+      } else if (defaultDivision) {
+        setGroupBy("district");
+      }
       document.body.style.overflow = "hidden";
       return () => {
         document.body.style.overflow = "";
       };
     }
-  }, [isOpen]);
+  }, [isOpen, defaultDivision, defaultDistrict]);
 
   if (!isOpen || !mounted) return null;
 
@@ -67,6 +76,7 @@ export default function ExportDossierModal({
       const params = new URLSearchParams();
       params.set("outbreakId", outbreakId || "measles-2026");
       params.set("format", format);
+      params.set("groupBy", groupBy);
       params.set("status", status);
       params.set("preset", preset);
 
@@ -133,7 +143,7 @@ export default function ExportDossierModal({
                 Export Surveillance Data
               </h3>
               <p className="text-xs text-slate-400">
-                Raw data ordered by date & facility (.xlsx / .csv)
+                By Division, District, Facility, or Raw Records (.xlsx / .csv)
               </p>
             </div>
           </div>
@@ -186,10 +196,45 @@ export default function ExportDossierModal({
               >
                 <FileText className={`w-5 h-5 shrink-0 mt-0.5 ${format === "csv" ? "text-indigo-600" : "text-slate-400"}`} />
                 <div className="text-left">
-                  <div className="text-sm font-black">Raw CSV File</div>
-                  <div className="text-[10px] text-slate-500 font-medium">Date & Facility (.csv)</div>
+                  <div className="text-sm font-black">CSV File</div>
+                  <div className="text-[10px] text-slate-500 font-medium">UTF-8 Spreadsheet (.csv)</div>
                 </div>
               </button>
+            </div>
+          </div>
+
+          {/* Grouping / Aggregation Level */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-[11px] font-black text-slate-500 uppercase tracking-wider">
+                Export Level (Daily + Cumulative)
+              </label>
+              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                {groupBy === "raw" ? "Daily Row per Facility" : "Last 24h + Cumulative"}
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5 p-1 bg-slate-100 rounded-2xl border border-slate-200">
+              {(
+                [
+                  { id: "division", label: "Division" },
+                  { id: "district", label: "District" },
+                  { id: "facility", label: "Facility" },
+                  { id: "raw", label: "Raw (Date)" },
+                ] as const
+              ).map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  onClick={() => setGroupBy(g.id)}
+                  className={`py-2 px-2 rounded-xl text-[11px] font-bold transition-all text-center cursor-pointer ${
+                    groupBy === g.id
+                      ? "bg-white text-emerald-700 shadow-sm font-black"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {g.label}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -362,12 +407,12 @@ export default function ExportDossierModal({
             {downloading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Preparing Raw Export...
+                Preparing Export...
               </>
             ) : (
               <>
                 <Download className="w-4 h-4" />
-                Download Raw {format.toUpperCase()}
+                Download {groupBy === "raw" ? "Raw" : "Summary"} {format.toUpperCase()}
               </>
             )}
           </button>

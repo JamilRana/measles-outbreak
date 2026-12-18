@@ -24,6 +24,7 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const format = (searchParams.get("format") || "xlsx").toLowerCase();
+    const groupBy = (searchParams.get("groupBy") || "raw").toLowerCase(); // "division" | "district" | "facility" | "raw"
     const outbreakId = searchParams.get("outbreakId") || "measles-2026";
     const statusParam = (searchParams.get("status") || "PUBLISHED").toUpperCase();
     const requestedDivision = searchParams.get("division") || "";
@@ -99,6 +100,9 @@ export async function GET(req: NextRequest) {
       }
     }
 
+    const isSummaryMode = groupBy === "division" || groupBy === "district" || groupBy === "facility";
+    const targetDateStr = endDateParam || todayStr;
+
     // Build Query Filters
     const whereClause: Prisma.ReportWhereInput = {
       outbreakId,
@@ -108,7 +112,11 @@ export async function GET(req: NextRequest) {
       whereClause.status = statusParam as any;
     }
 
-    if (startDateParam || endDateParam) {
+    if (isSummaryMode) {
+      whereClause.periodStart = {
+        lte: new Date(`${targetDateStr}T23:59:59.999Z`),
+      };
+    } else if (startDateParam || endDateParam) {
       whereClause.periodStart = {};
       if (startDateParam) {
         whereClause.periodStart.gte = new Date(`${startDateParam}T00:00:00.000Z`);
@@ -175,7 +183,9 @@ export async function GET(req: NextRequest) {
 
     if (!enforcedFacilityId) {
       const extWhere: any = { outbreakId };
-      if (startDateParam || endDateParam) {
+      if (isSummaryMode) {
+        extWhere.reportDate = { lte: new Date(`${targetDateStr}T23:59:59.999Z`) };
+      } else if (startDateParam || endDateParam) {
         extWhere.reportDate = {};
         if (startDateParam) extWhere.reportDate.gte = new Date(`${startDateParam}T00:00:00.000Z`);
         if (endDateParam) extWhere.reportDate.lte = new Date(`${endDateParam}T23:59:59.999Z`);
@@ -241,7 +251,257 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    const filePrefix = `dghs_measles_raw_${startDateParam || "all"}_to_${endDateParam || "latest"}`;
+    const filePrefix = isSummaryMode
+      ? `dghs_measles_${groupBy}_summary_${targetDateStr}`
+      : `dghs_measles_raw_${startDateParam || "all"}_to_${endDateParam || "latest"}`;
+
+    // ==========================================
+    // 0. AGGREGATED SUMMARY EXPORT (Division / District / Facility)
+    // ==========================================
+    if (isSummaryMode) {
+      type MetricBucket = {
+        dailySuspected: number;
+        dailySuspDeath: number;
+        dailyConfirmed: number;
+        dailyConfDeath: number;
+        dailyAdmitted: number;
+        dailyRecovered: number;
+        cumSuspected: number;
+        cumSuspDeath: number;
+        cumConfirmed: number;
+        cumConfDeath: number;
+        cumAdmitted: number;
+        cumRecovered: number;
+      };
+
+      type SummaryEntry = {
+        label: string;
+        facilityCode?: string;
+        division: string;
+        district: string;
+        metrics: MetricBucket;
+      };
+
+      const emptyMetrics = (): MetricBucket => ({
+        dailySuspected: 0,
+        dailySuspDeath: 0,
+        dailyConfirmed: 0,
+        dailyConfDeath: 0,
+        dailyAdmitted: 0,
+        dailyRecovered: 0,
+        cumSuspected: 0,
+        cumSuspDeath: 0,
+        cumConfirmed: 0,
+        cumConfDeath: 0,
+        cumAdmitted: 0,
+        cumRecovered: 0,
+      });
+
+      const grouped = new Map<string, SummaryEntry>();
+      const totals = emptyMetrics();
+
+      for (const r of reports) {
+        const snap = (r.dataSnapshot as Record<string, any>) || {};
+        const suspected = Number(snap.suspected24h || 0);
+        const confirmed = Number(snap.confirmed24h || 0);
+        const admitted = Number(snap.admitted24h || 0);
+        const recovered = Number(snap.discharged24h || 0);
+        const suspDeath = Number(snap.suspectedDeath24h || 0);
+        const confDeath = Number(snap.confirmedDeath24h || 0);
+
+        const divName = r.facility?.division || "Unknown";
+        const distName = r.facility?.district || "Unknown";
+        const facCode = r.facility?.facilityCode || "";
+        const facName = r.facility?.facilityName || "Unknown";
+
+        const key =
+          groupBy === "division"
+            ? divName
+            : groupBy === "district"
+              ? `${divName}::${distName}`
+              : `${facCode}::${facName}::${distName}`;
+
+        let entry = grouped.get(key);
+        if (!entry) {
+          entry = {
+            label: groupBy === "division" ? divName : groupBy === "district" ? distName : facName,
+            facilityCode: facCode,
+            division: divName,
+            district: distName,
+            metrics: emptyMetrics(),
+          };
+          grouped.set(key, entry);
+        }
+
+        const dateStr = r.periodStart.toISOString().split("T")[0];
+        const isTargetDay = dateStr === targetDateStr;
+
+        // Cumulative (<= targetDateStr, already filtered in query)
+        entry.metrics.cumSuspected += suspected;
+        entry.metrics.cumSuspDeath += suspDeath;
+        entry.metrics.cumConfirmed += confirmed;
+        entry.metrics.cumConfDeath += confDeath;
+        entry.metrics.cumAdmitted += admitted;
+        entry.metrics.cumRecovered += recovered;
+
+        totals.cumSuspected += suspected;
+        totals.cumSuspDeath += suspDeath;
+        totals.cumConfirmed += confirmed;
+        totals.cumConfDeath += confDeath;
+        totals.cumAdmitted += admitted;
+        totals.cumRecovered += recovered;
+
+        if (isTargetDay) {
+          entry.metrics.dailySuspected += suspected;
+          entry.metrics.dailySuspDeath += suspDeath;
+          entry.metrics.dailyConfirmed += confirmed;
+          entry.metrics.dailyConfDeath += confDeath;
+          entry.metrics.dailyAdmitted += admitted;
+          entry.metrics.dailyRecovered += recovered;
+
+          totals.dailySuspected += suspected;
+          totals.dailySuspDeath += suspDeath;
+          totals.dailyConfirmed += confirmed;
+          totals.dailyConfDeath += confDeath;
+          totals.dailyAdmitted += admitted;
+          totals.dailyRecovered += recovered;
+        }
+      }
+
+      const sortedEntries = Array.from(grouped.values()).sort((a, b) => {
+        if (b.metrics.cumSuspected !== a.metrics.cumSuspected) {
+          return b.metrics.cumSuspected - a.metrics.cumSuspected;
+        }
+        return a.label.localeCompare(b.label);
+      });
+
+      const dimColumns =
+        groupBy === "division"
+          ? [{ header: "Division", width: 18 }]
+          : groupBy === "district"
+            ? [
+                { header: "District", width: 20 },
+                { header: "Division", width: 16 },
+              ]
+            : [
+                { header: "Facility Name", width: 34 },
+                { header: "Facility Code", width: 16 },
+                { header: "District", width: 18 },
+                { header: "Division", width: 16 },
+              ];
+
+      const metricColumns = [
+        { header: "Last 24h Suspected Cases", width: 22 },
+        { header: "Last 24h Suspected Deaths", width: 22 },
+        { header: "Last 24h Confirmed Cases", width: 22 },
+        { header: "Last 24h Confirmed Deaths", width: 22 },
+        { header: "Last 24h Admitted", width: 18 },
+        { header: "Last 24h Recovered", width: 18 },
+        { header: "Cumulative Suspected Cases", width: 24 },
+        { header: "Cumulative Suspected Deaths", width: 24 },
+        { header: "Cumulative Confirmed Cases", width: 24 },
+        { header: "Cumulative Confirmed Deaths", width: 24 },
+        { header: "Cumulative Admitted", width: 20 },
+        { header: "Cumulative Recovered", width: 20 },
+      ];
+
+      const allColumns = [...dimColumns, ...metricColumns];
+
+      const buildDimValues = (e: SummaryEntry): string[] => {
+        if (groupBy === "division") return [e.division];
+        if (groupBy === "district") return [e.district, e.division];
+        return [e.label, e.facilityCode || "", e.district, e.division];
+      };
+
+      const buildMetricValues = (m: MetricBucket): number[] => [
+        m.dailySuspected,
+        m.dailySuspDeath,
+        m.dailyConfirmed,
+        m.dailyConfDeath,
+        m.dailyAdmitted,
+        m.dailyRecovered,
+        m.cumSuspected,
+        m.cumSuspDeath,
+        m.cumConfirmed,
+        m.cumConfDeath,
+        m.cumAdmitted,
+        m.cumRecovered,
+      ];
+
+      const totalDims =
+        groupBy === "division"
+          ? ["Total"]
+          : groupBy === "district"
+            ? ["Total", ""]
+            : ["Total", "", "", ""];
+
+      if (format === "csv") {
+        const csvLines: string[] = ["\uFEFF" + allColumns.map((c) => escapeCsvField(c.header)).join(",")];
+        for (const e of sortedEntries) {
+          csvLines.push(
+            [...buildDimValues(e).map(escapeCsvField), ...buildMetricValues(e.metrics)].join(",")
+          );
+        }
+        csvLines.push([...totalDims.map(escapeCsvField), ...buildMetricValues(totals)].join(","));
+        return new NextResponse(csvLines.join("\r\n"), {
+          status: 200,
+          headers: {
+            "Content-Type": "text/csv; charset=utf-8",
+            "Content-Disposition": `attachment; filename="${filePrefix}.csv"`,
+            "Cache-Control": "no-store",
+          },
+        });
+      }
+
+      const summaryHeaderCells = allColumns.map((col) => ({
+        value: col.header,
+        fontWeight: "bold" as const,
+        color: "#FFFFFF",
+        backgroundColor: "#0F172A",
+        align: "center" as const,
+        alignVertical: "center" as const,
+        height: 26,
+        fontSize: 10,
+      }));
+
+      const summarySheetData: SheetData = [summaryHeaderCells];
+      for (const e of sortedEntries) {
+        summarySheetData.push([
+          ...buildDimValues(e).map((v) => ({ value: v })),
+          ...buildMetricValues(e.metrics).map((v) => ({ value: v })),
+        ]);
+      }
+      summarySheetData.push([
+        ...totalDims.map((v) => ({ value: v, fontWeight: "bold" as const, backgroundColor: "#F1F5F9" })),
+        ...buildMetricValues(totals).map((v) => ({
+          value: v,
+          fontWeight: "bold" as const,
+          backgroundColor: "#F1F5F9",
+        })),
+      ]);
+
+      const sheetName =
+        groupBy === "division"
+          ? "By_Division"
+          : groupBy === "district"
+            ? "By_District"
+            : "By_Facility";
+
+      const buffer = await writeXlsxFile(summarySheetData, {
+        sheet: sheetName,
+        stickyRowsCount: 1,
+        columns: allColumns.map((col) => ({ width: col.width })),
+      }).toBuffer();
+
+      return new NextResponse(buffer as any, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "Content-Disposition": `attachment; filename="${filePrefix}.xlsx"`,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
 
     // ==========================================
     // 1. RAW CSV EXPORT (Ultra-fast & lean)
