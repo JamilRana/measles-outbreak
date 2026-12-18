@@ -37,24 +37,21 @@ export async function GET(req: NextRequest) {
     let startDateParam = searchParams.get("startDate") || "";
     let endDateParam = searchParams.get("endDate") || "";
 
-    const bdNow = getBdTime();
-    const todayStr = getBdDateString(bdNow);
+    const nowMs = Date.now();
+    const todayStr = getBdDateString();
 
     if (preset === "today") {
       startDateParam = todayStr;
       endDateParam = todayStr;
     } else if (preset === "yesterday") {
-      const yesterday = new Date(bdNow.getTime() - 24 * 60 * 60 * 1000);
-      const yesterdayStr = getBdDateString(yesterday);
+      const yesterdayStr = getBdDateString(new Date(nowMs - 24 * 60 * 60 * 1000));
       startDateParam = yesterdayStr;
       endDateParam = yesterdayStr;
     } else if (preset === "last7") {
-      const past7 = new Date(bdNow.getTime() - 7 * 24 * 60 * 60 * 1000);
-      startDateParam = getBdDateString(past7);
+      startDateParam = getBdDateString(new Date(nowMs - 7 * 24 * 60 * 60 * 1000));
       endDateParam = todayStr;
     } else if (preset === "last30") {
-      const past30 = new Date(bdNow.getTime() - 30 * 24 * 60 * 60 * 1000);
-      startDateParam = getBdDateString(past30);
+      startDateParam = getBdDateString(new Date(nowMs - 30 * 24 * 60 * 60 * 1000));
       endDateParam = todayStr;
     } else if (monthParam && /^\d{4}-\d{2}$/.test(monthParam)) {
       const [year, month] = monthParam.split("-").map(Number);

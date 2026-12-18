@@ -90,10 +90,10 @@ export interface BatchDistrictSeed {
 }
 
 /**
- * Batch 1: 13 districts removed from aggregate reporting (effective 2026-12-12)
+ * Batch 1: 13 districts removed from aggregate reporting (effective 2026-12-18)
  * plus the 3 City Corporations located within those districts.
  */
-export const BATCH_1_CUTOVER_DATE = "2026-12-12";
+export const BATCH_1_CUTOVER_DATE = "2026-12-18";
 
 export const BATCH_1_MIGRATED_DISTRICTS: BatchDistrictSeed[] = [
   { epiDistrictId: 5, epiLocationName: "Jamalpur", isCityCorporation: false, division: "Mymensingh", district: "Jamalpur" },
