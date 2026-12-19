@@ -384,31 +384,7 @@ export function validateEpidemiologicalData(
     });
   }
 
-  // 2. Active Inpatient Census Logic
-  const hasCurrentInpatients = values["currentInpatients"] !== undefined && values["currentInpatients"] !== "";
-  if (hasCurrentInpatients) {
-    const currentInpatients = parseFloat(values["currentInpatients"] || "0") || 0;
-    if (currentInpatients + admitted < discharged + totalDeaths) {
-      errors.push({
-        fieldKey: "discharged24h",
-        rule: { type: "sumLte", value: currentInpatients + admitted },
-        message: `Discharges and deaths (${discharged + totalDeaths}) cannot exceed available inpatient census + admissions (${currentInpatients + admitted}).`,
-        severity: "error",
-      });
-    }
-  } else {
-    // In daily delta reporting without recorded baseline census, discharges can legitimately exceed today's admissions
-    if (discharged + totalDeaths > admitted && admitted > 0) {
-      warnings.push({
-        fieldKey: "discharged24h",
-        rule: { type: "sumLte", severity: "warning" },
-        message: `Discharges & deaths (${discharged + totalDeaths}) exceed today's new admissions (${admitted}). Note: Valid for previously admitted cohort.`,
-        severity: "warning",
-      });
-    }
-  }
-
-  // 3. Lab Specimen Check
+  // 2. Lab Specimen Check
   if (serumTested > 0 && serumSent > 0 && serumTested > serumSent) {
     warnings.push({
       fieldKey: "serumSent24h",
