@@ -2,7 +2,7 @@
 
 **Organization:** Directorate General of Health Services (DGHS), MIS  
 **Repository:** `measles-outbreak`  
-**Last Updated:** 2026-12-18
+**Last Updated:** 2026-12-20
 
 ---
 
@@ -60,7 +60,20 @@ It supports a **hybrid reporting model**:
 
 ---
 
-## 5. Dashboard & Export System
+## 5. Report Submission & Validation (`src/lib/validation-engine.ts`)
+
+Both the client form (`src/components/UnifiedReportForm.tsx`) and server API (`src/app/api/public/submit/route.ts`) share `validateForm` and `validateEpidemiologicalData`:
+
+* **Required Fields (`isRequired`):** All `FormField` entries marked `isRequired: true` must be non-empty.
+* **Phone Format (`submitter_phone_no`):** Enforces an 11-digit Bangladesh phone number (`phone` rule).
+* **Confirmed ≤ Suspected:** Blocking check ensuring `confirmed24h <= suspected24h`.
+* **Serum Tested ≤ Serum Sent:** Non-blocking advisory warning if `serumTested > serumSent`.
+* **Removed Checks:** Cross-field `discharged24h + totalDeaths <= admitted24h` / inpatient census checks and statistical outlier (`3σ`) anomaly override prompts are disabled so facilities can submit daily cohorts and surge counts without blocking.
+* **Submission Guards:** Enforces authenticated facility scope, active `SubmissionWindow` / `BacklogSlot` / edit deadline rules, and one report per facility per date.
+
+---
+
+## 6. Dashboard & Export System
 
 ### Dashboard Aggregation (`/api/reports/summary`)
 * Combines published aggregate `Report` records (excluding post-cutover rows for `INDIVIDUAL_API` facilities) with `ExternalDailyReport` records (`reportDate >= cutoverDate`).
@@ -75,7 +88,7 @@ Supports `.xlsx` and `.csv` (UTF-8 with BOM) with RBAC scoping (`division`, `dis
 
 ---
 
-## 6. Infrastructure, Security & Deployment
+## 7. Infrastructure, Security & Deployment
 
 ### Docker Services (`docker-compose.yml`)
 | Service | Image | Ports | Notes |
