@@ -606,7 +606,7 @@ export default function DashboardPage() {
   }, [selectedOutbreakId, selectedDivision, selectedDistrict, selectedFacilityId, viewMode, filterDate, dateRange]);
 
   const loading = summaryLoading || configLoading;
-  const activeMetrics = viewMode === "today" ? stats.today : stats.cumulative;
+  const activeMetrics = (viewMode === "today" || Boolean(dateRange.from || dateRange.to)) ? stats.today : stats.cumulative;
 
   // Epidemiological calculated values
   const totalSuspected = activeMetrics.suspected || 0;
@@ -1325,7 +1325,9 @@ export default function DashboardPage() {
                         </div>
                       </th>
                       <th colSpan={6} className="px-6 py-3.5 bg-slate-900 border-b border-white/10 tracking-widest text-slate-300">
-                        {i18n.language === "bn" ? "গত ২৪ ঘণ্টার নজরদারি" : "Last 24 Hours Surveillance"}
+                        {viewMode === "today"
+                          ? (i18n.language === "bn" ? "গত ২৪ ঘণ্টার নজরদারি" : "Last 24 Hours Surveillance")
+                          : (i18n.language === "bn" ? "নির্বাচিত সময়কালের নজরদারি" : "Selected Period Surveillance")}
                       </th>
                       <th colSpan={6} className="px-6 py-3.5 bg-slate-950 border-b border-white/10 tracking-widest text-indigo-300">
                         {i18n.language === "bn" ? "মোট প্রাদুর্ভাব" : "Cumulative Outbreak Volume"}
