@@ -394,29 +394,6 @@ export function validateEpidemiologicalData(
     });
   }
 
-  // 4. Anomaly Detection (Hybrid rule: value > max(historical_mean + 3*std_dev, minimum_floor))
-  const deathThreshold = Math.max((historicalStats?.meanDeaths ?? 0) + 3 * (historicalStats?.stdDeaths ?? 1), 2);
-  if (totalDeaths > deathThreshold) {
-    anomalies.push({
-      fieldKey: "deaths",
-      fieldLabel: "Mortality (24h)",
-      value: totalDeaths,
-      threshold: deathThreshold,
-      reason: `Reported deaths (${totalDeaths}) exceed hybrid threshold (${deathThreshold.toFixed(1)}) [Max(3σ, 2 deaths)]. Clinical remarks required.`,
-    });
-  }
-
-  const caseThreshold = Math.max((historicalStats?.meanCases ?? 5) + 3 * (historicalStats?.stdCases ?? 10), 40);
-  if (suspected > caseThreshold) {
-    anomalies.push({
-      fieldKey: "suspected24h",
-      fieldLabel: "Suspected cases (24h)",
-      value: suspected,
-      threshold: caseThreshold,
-      reason: `Suspected cases (${suspected}) exceed facility statistical baseline (${caseThreshold.toFixed(1)}). Clinical remarks required.`,
-    });
-  }
-
   const isNilReport =
     suspected === 0 &&
     confirmed === 0 &&
