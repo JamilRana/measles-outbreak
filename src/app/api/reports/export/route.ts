@@ -331,7 +331,10 @@ export async function GET(req: NextRequest) {
         }
 
         const dateStr = r.periodStart.toISOString().split("T")[0];
-        const isTargetDay = dateStr === targetDateStr;
+        const isRangeFilter = Boolean(startDateParam && startDateParam !== targetDateStr);
+        const inPeriod = isRangeFilter
+          ? dateStr >= startDateParam && dateStr <= targetDateStr
+          : dateStr === targetDateStr;
 
         // Cumulative (<= targetDateStr, already filtered in query)
         entry.metrics.cumSuspected += suspected;
@@ -348,7 +351,7 @@ export async function GET(req: NextRequest) {
         totals.cumAdmitted += admitted;
         totals.cumRecovered += recovered;
 
-        if (isTargetDay) {
+        if (inPeriod) {
           entry.metrics.dailySuspected += suspected;
           entry.metrics.dailySuspDeath += suspDeath;
           entry.metrics.dailyConfirmed += confirmed;
@@ -387,13 +390,22 @@ export async function GET(req: NextRequest) {
                 { header: "Division", width: 16 },
               ];
 
+      const periodLabel =
+        preset === "last7"
+          ? "Last 7 Days"
+          : preset === "last30"
+            ? "Last 30 Days"
+            : startDateParam && startDateParam !== targetDateStr
+              ? `${startDateParam} to ${targetDateStr}`
+              : "Last 24h";
+
       const metricColumns = [
-        { header: "Last 24h Suspected Cases", width: 22 },
-        { header: "Last 24h Suspected Deaths", width: 22 },
-        { header: "Last 24h Confirmed Cases", width: 22 },
-        { header: "Last 24h Confirmed Deaths", width: 22 },
-        { header: "Last 24h Admitted", width: 18 },
-        { header: "Last 24h Recovered", width: 18 },
+        { header: `${periodLabel} Suspected Cases`, width: 22 },
+        { header: `${periodLabel} Suspected Deaths`, width: 22 },
+        { header: `${periodLabel} Confirmed Cases`, width: 22 },
+        { header: `${periodLabel} Confirmed Deaths`, width: 22 },
+        { header: `${periodLabel} Admitted`, width: 18 },
+        { header: `${periodLabel} Recovered`, width: 18 },
         { header: "Cumulative Suspected Cases", width: 24 },
         { header: "Cumulative Suspected Deaths", width: 24 },
         { header: "Cumulative Confirmed Cases", width: 24 },

@@ -225,24 +225,21 @@ export default function DashboardPage() {
   // Date Preset Switcher
   const handleSelectDatePreset = (preset: "today" | "yesterday" | "last7" | "last30" | "month" | "custom") => {
     setActiveDatePreset(preset);
-    const bdNow = getBdTime();
-    const todayStr = getBdDateString(bdNow);
+    const nowMs = Date.now();
+    const todayStr = getBdDateString();
 
     if (preset === "today") {
       setViewMode("today");
       setFilterDate(todayStr);
     } else if (preset === "yesterday") {
       setViewMode("today");
-      const yesterday = new Date(bdNow.getTime() - 24 * 60 * 60 * 1000);
-      setFilterDate(getBdDateString(yesterday));
+      setFilterDate(getBdDateString(new Date(nowMs - 24 * 60 * 60 * 1000)));
     } else if (preset === "last7") {
       setViewMode("all");
-      const past7 = new Date(bdNow.getTime() - 7 * 24 * 60 * 60 * 1000);
-      setDateRange({ from: getBdDateString(past7), to: todayStr });
+      setDateRange({ from: getBdDateString(new Date(nowMs - 7 * 24 * 60 * 60 * 1000)), to: todayStr });
     } else if (preset === "last30") {
       setViewMode("all");
-      const past30 = new Date(bdNow.getTime() - 30 * 24 * 60 * 60 * 1000);
-      setDateRange({ from: getBdDateString(past30), to: todayStr });
+      setDateRange({ from: getBdDateString(new Date(nowMs - 30 * 24 * 60 * 60 * 1000)), to: todayStr });
     } else if (preset === "month") {
       setViewMode("all");
       const [year, month] = selectedMonth.split("-").map(Number);
