@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans } from "next/font/google";
+import { IBM_Plex_Sans, Noto_Sans_Bengali } from "next/font/google";
 import "./globals.css";
 import "leaflet/dist/leaflet.css";
 import { nikosh } from "./font"; // Match the filename!
@@ -13,7 +13,15 @@ import { cn } from "@/lib/utils";
 const ibmPlexSans = IBM_Plex_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: '--font-sans',
+  variable: "--font-ibm-plex",
+  display: "swap",
+});
+
+const notoSansBengali = Noto_Sans_Bengali({
+  subsets: ["bengali"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-bengali",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -34,16 +42,13 @@ export default async function RootLayout({
   return (
     <html
       lang="bn"
-      className={cn(ibmPlexSans.variable, nikosh.variable)}
+      className={cn(ibmPlexSans.variable, notoSansBengali.variable, nikosh.variable)}
       suppressHydrationWarning
     >
       <body
         suppressHydrationWarning
-        className={cn(
-        "bg-slate-50 text-slate-900 antialiased",
-        ibmPlexSans.className,
-        "font-nikosh"
-      )}>
+        className="bg-slate-50 text-slate-900 antialiased font-sans"
+      >
         <AuthProvider session={session}>
           <I18nProvider>
             {children}

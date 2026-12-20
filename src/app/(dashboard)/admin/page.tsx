@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import { useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useTranslation } from "react-i18next";
-import { 
+import {
+  TrendingUp, 
   Settings, 
   Database, 
   Mail, 
@@ -26,15 +29,37 @@ import { motion } from "motion/react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { ArrowLeft } from "lucide-react";
 import { hasPermission } from "@/lib/rbac";
+import { useDashboardCompliance } from "@/hooks/useDashboard";
+import { getBdDateString } from "@/lib/timezone";
+
+const FacilityComplianceModal = dynamic(() => import("@/components/FacilityComplianceModal"), { ssr: false });
+
+function toBnNumSafe(val: number | string, i18n: { language: string }): string {
+  const s = String(val);
+  if (i18n.language !== "bn") return s;
+  const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+  return s.replace(/\d/g, (d) => bnDigits[Number(d)]);
+}
 
 export default function AdminPage() {
   const { data: session } = useSession();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [isComplianceModalOpen, setIsComplianceModalOpen] = useState(false);
   const role = session?.user?.role || "";
   const isAdmin = role === "ADMIN";
   const isEditor = role === "EDITOR";
   const isViewer = role === "VIEWER";
   const canViewAdmin = hasPermission(role, 'admin:view');
+
+  const complianceParams = useMemo(() => {
+    if (!session?.user || !canViewAdmin) return null;
+    const p = new URLSearchParams();
+    p.set("outbreakId", "measles-2026");
+    p.set("date", getBdDateString());
+    return p;
+  }, [session?.user, canViewAdmin]);
+
+  const { data: complianceData, isLoading: complianceLoading } = useDashboardCompliance(complianceParams);
 
   if (role && !canViewAdmin) {
     return (
@@ -73,6 +98,46 @@ export default function AdminPage() {
           {isAdmin ? t('adminPanel.subtitle') : isEditor ? 'Manage reports and monitor submissions' : isViewer ? 'Read-only access to surveillance systems' : 'Access restricted'}
         </p>
       </div>
+
+      {canViewAdmin && (
+        <>
+          <div
+            onClick={() => setIsComplianceModalOpen(true)}
+            className="bg-gradient-to-r from-emerald-50/80 via-teal-50/80 to-blue-50/80 border border-emerald-200/80 rounded-2xl p-4 px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs hover:shadow-sm transition-all cursor-pointer group"
+            title="Click to view Facility Compliance Tracker"
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-emerald-500 text-white rounded-xl shadow-xs group-hover:scale-105 transition-transform">
+                <TrendingUp className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold text-slate-800">
+                    {i18n.language === "bn" ? "দৈনিক স্বাস্থ্য প্রতিষ্ঠান রিপোর্টিং কমপ্লায়েন্স" : "Facility Reporting Compliance"}
+                  </span>
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 border border-emerald-200">
+                    {toBnNumSafe(complianceData?.metrics?.complianceRate ?? 0, i18n)}% ({toBnNumSafe(complianceData?.metrics?.onTimeCount ?? 0, i18n)}/{toBnNumSafe(complianceData?.metrics?.totalFacilities ?? 0, i18n)} {i18n.language === "bn" ? "সময়মতো" : "On-Time"})
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  {toBnNumSafe(complianceData?.metrics?.onTimeCount ?? 0, i18n)} {i18n.language === "bn" ? "সময়মতো জমা" : "On-Time"} · {toBnNumSafe(complianceData?.metrics?.lateCount ?? 0, i18n)} {i18n.language === "bn" ? "দেরিতে জমা" : "Late"} · {toBnNumSafe(complianceData?.metrics?.missedCount ?? 0, i18n)} {i18n.language === "bn" ? "অনুপস্থিত" : "Missed"} · {toBnNumSafe(complianceData?.metrics?.submittedCount ?? 0, i18n)}/{toBnNumSafe(complianceData?.metrics?.totalFacilities ?? 0, i18n)} {i18n.language === "bn" ? "প্রতিষ্ঠান জমা দিয়েছে" : "Facilities Sent"}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 group-hover:text-emerald-800 shrink-0">
+              <span>{i18n.language === "bn" ? "পূর্ণাঙ্গ ট্র্যাকার দেখুন" : "View Full Tracker"}</span>
+              <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+            </div>
+          </div>
+
+          <FacilityComplianceModal
+            isOpen={isComplianceModalOpen}
+            onClose={() => setIsComplianceModalOpen(false)}
+            complianceData={complianceData}
+            isLoading={complianceLoading}
+          />
+        </>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {canViewAdmin && (

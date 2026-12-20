@@ -2,14 +2,14 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { 
-  X, 
-  CheckCircle2, 
-  Clock, 
-  AlertCircle, 
-  Search, 
-  Building2, 
-  ShieldAlert, 
+import {
+  X,
+  CheckCircle2,
+  Clock,
+  AlertCircle,
+  Search,
+  Building2,
+  ShieldAlert,
   FileText,
   Filter,
   TrendingUp,
@@ -116,11 +116,11 @@ export default function FacilityComplianceModal({
   if (!isOpen || !mounted) return null;
 
   return createPortal(
-    <div 
+    <div
       className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/75 backdrop-blur-md animate-in fade-in duration-200"
       onClick={onClose}
     >
-      <div 
+      <div
         className="relative bg-white border border-slate-200 rounded-[2rem] w-full max-w-5xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
@@ -274,45 +274,40 @@ export default function FacilityComplianceModal({
               <button
                 type="button"
                 onClick={() => setActiveTab("ALL")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeTab === "ALL" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-900"
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${activeTab === "ALL" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-900"
+                  }`}
               >
                 {i18n.language === "bn" ? `সকল (${toBnNum(facilities.length)})` : `All (${facilities.length})`}
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab("ON_TIME")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeTab === "ON_TIME" ? "bg-emerald-600 text-white shadow-2xs" : "text-slate-500 hover:text-slate-900"
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${activeTab === "ON_TIME" ? "bg-emerald-600 text-white shadow-2xs" : "text-slate-500 hover:text-slate-900"
+                  }`}
               >
                 {i18n.language === "bn" ? `সময়মতো (${toBnNum(metrics.onTimeCount)})` : `On-Time (${metrics.onTimeCount})`}
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab("LATE")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeTab === "LATE" ? "bg-amber-600 text-white shadow-2xs" : "text-slate-500 hover:text-slate-900"
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${activeTab === "LATE" ? "bg-amber-600 text-white shadow-2xs" : "text-slate-500 hover:text-slate-900"
+                  }`}
               >
                 {i18n.language === "bn" ? `দেরিতে (${toBnNum(metrics.lateCount)})` : `Late (${metrics.lateCount})`}
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab("MISSED")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeTab === "MISSED" ? "bg-rose-600 text-white shadow-2xs" : "text-slate-500 hover:text-slate-900"
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${activeTab === "MISSED" ? "bg-rose-600 text-white shadow-2xs" : "text-slate-500 hover:text-slate-900"
+                  }`}
               >
                 {i18n.language === "bn" ? `অনুপস্থিত (${toBnNum(metrics.missedCount)})` : `Missed (${metrics.missedCount})`}
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab("NIL")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeTab === "NIL" ? "bg-teal-600 text-white shadow-2xs" : "text-slate-500 hover:text-slate-900"
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${activeTab === "NIL" ? "bg-teal-600 text-white shadow-2xs" : "text-slate-500 hover:text-slate-900"
+                  }`}
               >
                 {i18n.language === "bn" ? `শূন্য (${toBnNum(metrics.nilCount)})` : `Nil (${metrics.nilCount})`}
               </button>
@@ -337,7 +332,7 @@ export default function FacilityComplianceModal({
                 <thead className="bg-slate-900 text-white uppercase text-[10px] font-black tracking-wider sticky top-0 z-10">
                   <tr>
                     <th className="px-4 py-3">{i18n.language === "bn" ? "প্রতিষ্ঠানের কোড ও নাম" : "Facility Code & Name"}</th>
-                    <th className="px-4 py-3">{i18n.language === "bn" ? "প্রশাসনিক অঞ্চল" : "Administrative Zone"}</th>
+                    <th className="px-4 py-3">{i18n.language === "bn" ? "প্রশাসনিক এলাকা" : "Administrative Zone"}</th>
                     <th className="px-4 py-3">{i18n.language === "bn" ? "প্রতিষ্ঠানের ধরন" : "Facility Type"}</th>
                     <th className="px-4 py-3">{i18n.language === "bn" ? "স্ট্যাটাস" : "Status"}</th>
                     <th className="px-4 py-3">{i18n.language === "bn" ? "জমার সময়" : "Submission Timestamp"}</th>
@@ -363,7 +358,7 @@ export default function FacilityComplianceModal({
                       const isMissed = f.status === "MISSED";
 
                       return (
-                        <tr 
+                        <tr
                           key={f.facilityId}
                           onClick={() => onSelectFacility && onSelectFacility(f.facilityId)}
                           className="hover:bg-slate-50 transition-colors cursor-pointer"
@@ -393,8 +388,8 @@ export default function FacilityComplianceModal({
                             {isLate && (
                               <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-100 text-amber-800 rounded-full text-[10px] font-black uppercase">
                                 <Clock className="w-3 h-3 text-amber-600" />
-                                {i18n.language === "bn" 
-                                  ? `দেরিতে (${f.submittedAt ? toBnNum(f.submittedAt.substring(11, 16)) : ""} BST)` 
+                                {i18n.language === "bn"
+                                  ? `দেরিতে (${f.submittedAt ? toBnNum(f.submittedAt.substring(11, 16)) : ""} BST)`
                                   : `Late (${f.submittedAt ? f.submittedAt.substring(11, 16) : ""} BST)`}
                               </span>
                             )}

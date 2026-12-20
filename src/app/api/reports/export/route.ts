@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { getBdTime, getBdDateString } from "@/lib/timezone";
+import { translateLocationName } from "@/lib/location-i18n";
 import writeXlsxFile, { type SheetData } from "write-excel-file/node";
 
 function escapeCsvField(val: any): string {
@@ -18,15 +19,12 @@ function escapeCsvField(val: any): string {
 export async function GET(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
     const { searchParams } = new URL(req.url);
     const format = (searchParams.get("format") || "xlsx").toLowerCase();
     const groupBy = (searchParams.get("groupBy") || "raw").toLowerCase(); // "division" | "district" | "facility" | "raw"
+    const lang = (searchParams.get("lang") || "bn").toLowerCase();
     const outbreakId = searchParams.get("outbreakId") || "measles-2026";
-    const statusParam = (searchParams.get("status") || "PUBLISHED").toUpperCase();
+    const requestedStatus = (searchParams.get("status") || "PUBLISHED").toUpperCase();
     const requestedDivision = searchParams.get("division") || "";
     const requestedDistrict = searchParams.get("district") || "";
     const requestedFacilityId = searchParams.get("facilityId") || "";
@@ -60,18 +58,19 @@ export async function GET(req: NextRequest) {
       endDateParam = `${monthParam}-${String(lastDay).padStart(2, "0")}`;
     }
 
-    const userRole = session.user.role || "USER";
+    const userRole = session?.user?.role || "PUBLIC";
     const isSuperAdmin = userRole === "ADMIN" || userRole === "EDITOR";
-    const managedDivisions = session.user.managedDivisions || [];
-    const managedDistricts = session.user.managedDistricts || [];
-    const userFacilityId = session.user.facilityId;
+    const statusParam = isSuperAdmin ? requestedStatus : "PUBLISHED";
+    const managedDivisions = session?.user?.managedDivisions || [];
+    const managedDistricts = session?.user?.managedDistricts || [];
+    const userFacilityId = session?.user?.facilityId;
 
-    // RBAC Scoping Enforcement
+    // RBAC Scoping Enforcement (only when logged in with restricted role)
     let enforcedDivision: string | undefined = requestedDivision || undefined;
     let enforcedDistrict: string | undefined = requestedDistrict || undefined;
     let enforcedFacilityId: string | undefined = requestedFacilityId || undefined;
 
-    if (!isSuperAdmin) {
+    if (session?.user && !isSuperAdmin) {
       if (userRole === "USER") {
         if (!userFacilityId) {
           return NextResponse.json({ error: "Forbidden: No assigned facility for user" }, { status: 403 });
@@ -368,12 +367,9 @@ export async function GET(req: NextRequest) {
         }
       }
 
-      const sortedEntries = Array.from(grouped.values()).sort((a, b) => {
-        if (b.metrics.cumSuspected !== a.metrics.cumSuspected) {
-          return b.metrics.cumSuspected - a.metrics.cumSuspected;
-        }
-        return a.label.localeCompare(b.label);
-      });
+      const sortedEntries = Array.from(grouped.values()).sort((a, b) =>
+        a.label.localeCompare(b.label, "en", { numeric: true, sensitivity: "base" })
+      );
 
       const dimColumns =
         groupBy === "division"
@@ -417,9 +413,16 @@ export async function GET(req: NextRequest) {
       const allColumns = [...dimColumns, ...metricColumns];
 
       const buildDimValues = (e: SummaryEntry): string[] => {
-        if (groupBy === "division") return [e.division];
-        if (groupBy === "district") return [e.district, e.division];
-        return [e.label, e.facilityCode || "", e.district, e.division];
+        if (groupBy === "division") return [translateLocationName(e.division, lang)];
+        if (groupBy === "district") {
+          return [translateLocationName(e.district, lang), translateLocationName(e.division, lang)];
+        }
+        return [
+          e.label,
+          e.facilityCode || "",
+          translateLocationName(e.district, lang),
+          translateLocationName(e.division, lang),
+        ];
       };
 
       const buildMetricValues = (m: MetricBucket): number[] => [
@@ -437,12 +440,13 @@ export async function GET(req: NextRequest) {
         m.cumRecovered,
       ];
 
+      const totalLabel = lang.startsWith("bn") ? "মোট" : "Total";
       const totalDims =
         groupBy === "division"
-          ? ["Total"]
+          ? [totalLabel]
           : groupBy === "district"
-            ? ["Total", ""]
-            : ["Total", "", "", ""];
+            ? [totalLabel, ""]
+            : [totalLabel, "", "", ""];
 
       if (format === "csv") {
         const csvLines: string[] = ["\uFEFF" + allColumns.map((c) => escapeCsvField(c.header)).join(",")];

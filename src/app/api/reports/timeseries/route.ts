@@ -15,17 +15,20 @@ import { hasPermission } from "@/lib/rbac";
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const days = Math.min(Math.max(parseInt(searchParams.get("days") || "30", 10), 1), 365);
+  const lookbackDays = Math.min(Math.max(parseInt(searchParams.get("lookbackDays") || "0", 10), 0), 60);
+  const totalDays = days + lookbackDays;
   const outbreakId = searchParams.get("outbreakId") || 'measles-2026';
   const division = searchParams.get("division") || searchParams.get("divisions");
   const district = searchParams.get("district") || searchParams.get("districts");
   const facilityId = searchParams.get("facilityId") || searchParams.get("facility") || "";
+  const fromParam = searchParams.get("from");
   const dateParam = searchParams.get("date") || searchParams.get("to");
   
   const session = await getServerSession(authOptions);
   const role = session?.user?.role || "";
   const isAdmin = role === 'ADMIN' || role === 'EDITOR' || hasPermission(role, 'admin:view');
   const now = getBdTime();
-  const today = getBdDateString(now);
+  const today = getBdDateString();
 
   const outbreak = await prisma.outbreak.findUnique({
     where: { id: outbreakId },
@@ -34,6 +37,7 @@ export async function GET(req: Request) {
 
   const validDate = (d: string | null) => d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
   const vDate = validDate(dateParam);
+  const vFrom = validDate(fromParam);
 
   let effectiveEnd = "NOW()";
 
@@ -54,6 +58,14 @@ export async function GET(req: Request) {
       effectiveEnd = `(CURRENT_DATE - INTERVAL '1 second')`;
     }
   }
+
+  const startBoundReport = vFrom
+    ? Prisma.sql`r."periodStart"::date >= ('${Prisma.raw(vFrom)}'::date - INTERVAL '1 day' * ${lookbackDays})`
+    : Prisma.sql`r."periodStart" >= ${Prisma.raw(effectiveEnd)} - INTERVAL '1 day' * ${totalDays}`;
+
+  const startBoundExt = vFrom
+    ? Prisma.sql`e."reportDate"::date >= ('${Prisma.raw(vFrom)}'::date - INTERVAL '1 day' * ${lookbackDays})`
+    : Prisma.sql`e."reportDate" >= ${Prisma.raw(effectiveEnd)} - INTERVAL '1 day' * ${totalDays}`;
 
   try {
     const result: any[] = await prisma.$queryRaw`
@@ -77,7 +89,7 @@ export async function GET(req: Request) {
           AND (r.status = 'PUBLISHED' OR (${isAdmin} AND r.status = 'SUBMITTED'))
           AND (f."reportingSource" = 'AGGREGATE' OR f."migratedAt" IS NULL OR r."periodStart"::date < f."migratedAt"::date)
           AND r."periodStart" >= '2026-04-10'::date
-          AND r."periodStart" >= ${Prisma.raw(effectiveEnd)} - INTERVAL '1 day' * ${days}
+          AND ${startBoundReport}
           AND r."periodStart" <= ${Prisma.raw(effectiveEnd)}
           AND (${division ?? ''}::text = '' OR f.division = ${division ?? ''})
           AND (${district ?? ''}::text = '' OR f.district = ${district ?? ''})
@@ -97,7 +109,7 @@ export async function GET(req: Request) {
             WHERE m."isActive" = true AND m.district = e.district AND e."reportDate"::date >= m."cutoverDate"::date
           )
           AND e."reportDate" >= '2026-04-10'::date
-          AND e."reportDate" >= ${Prisma.raw(effectiveEnd)} - INTERVAL '1 day' * ${days}
+          AND ${startBoundExt}
           AND e."reportDate" <= ${Prisma.raw(effectiveEnd)}
           AND (${division ?? ''}::text = '' OR e.division = ${division ?? ''})
           AND (${district ?? ''}::text = '' OR e.district = ${district ?? ''})

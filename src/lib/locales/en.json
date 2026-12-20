@@ -93,9 +93,9 @@
   "epi": {
     "title": "Epidemiological Insights",
     "diseaseTrends": "Disease Trends",
-    "growthRate": "Growth Rate",
-    "movingAverage": "Moving Average (7-day)",
-    "movingAverage14": "Moving Average (14-day)",
+    "growthRate": "Week-over-Week Growth",
+    "movingAverage": "7-Day Average",
+    "movingAverage14": "14-Day Average",
     "movingAverages": "Moving Averages",
     "reproductionNumber": "Reproduction Number (Rₜ)",
     "rtDeclining": "Declining",
@@ -108,7 +108,34 @@
     "last60Days": "Last 60 Days",
     "last90Days": "Last 90 Days",
     "mortality": "Mortality",
-    "hospitalized": "Hospitalizations"
+    "hospitalized": "Hospitalizations",
+    "provisionalLabel": "Provisional",
+    "missingData": "Data unavailable (no report)",
+    "trueZero": "0 (reported zero)",
+    "confirmationRate": "Confirmation Rate",
+    "cfr": "Case Fatality Rate (CFR)",
+    "todaysConfirmed": "Latest Confirmed",
+    "sevenDayAvg": "7-Day Avg (Confirmed)",
+    "weeklyChange": "Weekly Change",
+    "totalDeaths": "Total Deaths",
+    "credibleInterval": "95% Credible Interval",
+    "weeklyEpiCurve": "Weekly Epi Curve & Cumulative Overlay",
+    "monthlyEpiCurve": "Monthly Epi Curve & Cumulative Overlay",
+    "weeklyTab": "Weekly",
+    "monthlyTab": "Monthly",
+    "partialPeriodNote": "Partial / in-progress period",
+    "cumulativeCases": "Cumulative Cases",
+    "ageVaccinationTitle": "Age Group & Vaccination Status Breakdown",
+    "ageVaccinationUnavailable": "Age-group and vaccination-status breakdowns are not yet available in the aggregate reporting schema. Individual-level case attributes are required.",
+    "rankedIncidenceTitle": "Ranked Regional Volume",
+    "exportCsv": "Export CSV",
+    "exportPng": "Export PNG",
+    "fullscreen": "Fullscreen",
+    "close": "Close",
+    "doublingTime": "Doubling time",
+    "halvingTime": "Halving time",
+    "daysUnit": "days",
+    "previousPeriod": "Previous period"
   },
   "map": {
     "title": "Outbreak Map — Affected Areas",
@@ -270,7 +297,6 @@
     "nationalSurveillance": "National Surveillance Intelligence",
     "authenticating": "Authenticating...",
     "todayReportNotPublished": "Today's report has not been published yet. Latest source: {{date}}",
-    
     "suspectedDetection": "Suspected Cases",
     "confirmedDetection": "Confirmed Cases",
     "hospitalAdmissions": "Hospital Admissions",
@@ -281,7 +307,6 @@
     "confirmedTotalDesc": "Total confirmed cases since 10-04-2026",
     "admittedTotalDesc": "Total hospital admissions since 10-04-2026",
     "dischargedTotalDesc": "Total patients discharged since 10-04-2026",
-    
     "highestDeathDivision": "Division with Highest Deaths",
     "highestDeathDistrict": "District with Highest Deaths",
     "confirmedDeaths": "Confirmed Deaths",
@@ -292,7 +317,6 @@
     "suspectedDeaths24h": "Suspected deaths in the last 24 hours",
     "suspectedDeathsTotal": "Total suspected deaths since 10-04-2026",
     "basedOnUpdates": "*** Based on updated information ***",
-    
     "temporalProgression": "Temporal Outbreak Progression",
     "reportingDate": "Reporting Date",
     "suspectedCases": "Suspected Cases",
@@ -304,7 +328,6 @@
     "24h": "24H",
     "total": "Total",
     "cum": "Cum.",
-    
     "divisionBreakdownTitle": "Division-wise measles suspected & confirmed cases, admissions, and discharges.",
     "divisionHeader": "Division",
     "todaySuspected": "Suspected cases in last 24h",
@@ -321,14 +344,12 @@
     "cumConfirmedDeath": "Total confirmed deaths",
     "cumSuspectedDeath": "Total suspected deaths",
     "grandTotal": "Total",
-    
     "systemOperator": "System Operator",
     "signatureUnit": "Manual Verification Unit • Surveillance Intelligence",
     "authorizedOfficer": "Authorized Officer (DGHS)",
     "signatureOfficer": "Director, MIS & Health Informatics Hub",
     "generatedMetadata": "Generated: {{date}} {{time}} PM",
     "pageMetadata": "Page {{page}} of {{totalPages}}",
-    
     "months": {
       "jan": "January",
       "feb": "February",
@@ -345,4 +366,3 @@
     }
   }
 }
-

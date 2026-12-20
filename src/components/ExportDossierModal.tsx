@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { DIVISIONS, DISTRICTS } from "@/lib/constants";
 import { getBdDateString, getBdTime } from "@/lib/timezone";
+import { useTranslation } from "react-i18next";
+import { translateLocationName } from "@/lib/location-i18n";
 
 interface ExportDossierModalProps {
   isOpen: boolean;
@@ -33,6 +35,7 @@ export default function ExportDossierModal({
   defaultDivision = "",
   defaultDistrict = "",
 }: ExportDossierModalProps) {
+  const { i18n } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [format, setFormat] = useState<"xlsx" | "csv">("xlsx");
   const [groupBy, setGroupBy] = useState<ExportGroupBy>("division");
@@ -77,6 +80,7 @@ export default function ExportDossierModal({
       params.set("outbreakId", outbreakId || "measles-2026");
       params.set("format", format);
       params.set("groupBy", groupBy);
+      params.set("lang", i18n.language || "bn");
       params.set("status", status);
       params.set("preset", preset);
 
@@ -129,7 +133,7 @@ export default function ExportDossierModal({
   return createPortal(
     <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
       <div 
-        className="relative bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-lg w-full my-auto overflow-hidden animate-in zoom-in-95 duration-150"
+        className="relative bg-white rounded-xl shadow-2xl border border-slate-200 max-w-lg w-full my-auto overflow-hidden animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

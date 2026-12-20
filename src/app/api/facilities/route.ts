@@ -28,6 +28,7 @@ export async function GET(request: Request) {
         upazila: true,
         email: true,
         phone: true,
+        reportingSource: true,
         users: {
           where: { role: "USER", isActive: true },
           select: { email: true }

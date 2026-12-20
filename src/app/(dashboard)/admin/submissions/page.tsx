@@ -287,16 +287,32 @@ export default function UnifiedReportingHub() {
 
   const fetchBaseData = async () => {
     try {
-      const res = await fetch('/api/facilities');
+      const res = await fetch('/api/facilities?includeMigrated=true');
       const data = await res.json();
       if (Array.isArray(data)) {
-        setFacilities(data.map((f: any) => ({
+        // Keep all AGGREGATE facilities, and 1 primary facility per INDIVIDUAL_API district (preferring Civil Surgeon Office)
+        const primaryApiByDistrict = new Map<string, any>();
+        const aggregateFacilities: any[] = [];
+        for (const f of data) {
+          if (f.reportingSource === 'INDIVIDUAL_API') {
+            const existing = primaryApiByDistrict.get(f.district);
+            if (!existing || String(f.facilityName || '').toLowerCase().includes('civil surgeon')) {
+              primaryApiByDistrict.set(f.district, f);
+            }
+          } else {
+            aggregateFacilities.push(f);
+          }
+        }
+        const combined = [...aggregateFacilities, ...Array.from(primaryApiByDistrict.values())].sort(
+          (a, b) => String(a.facilityName).localeCompare(String(b.facilityName))
+        );
+        setFacilities(combined.map((f: any) => ({
           id: f.id,
           facilityId: f.id,
           facilityName: f.facilityName,
           division: f.division,
           district: f.district,
-          email: f.email || 'N/A',
+          email: f.email || (f.reportingSource === 'INDIVIDUAL_API' ? 'Individual API Sync' : 'N/A'),
           phone: f.phone || 'N/A',
           role: 'FACILITY'
         })));
@@ -1297,7 +1313,7 @@ export default function UnifiedReportingHub() {
                                   >
                                     <Eye className="w-4 h-4" />
                                   </button>
-                                  {canManage && (
+                                  {canManage && !report?.isExternal ? (
                                     <>
                                       <button
                                         onClick={() => setEntryModal({ isOpen: true, mode: 'EDIT', item: report, outbreakId: report.outbreakId || selectedOutbreakId })}
@@ -1314,7 +1330,11 @@ export default function UnifiedReportingHub() {
                                         <Trash2 className="w-4 h-4" />
                                       </button>
                                     </>
-                                  )}
+                                  ) : report?.isExternal ? (
+                                    <span className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-lg bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap">
+                                      API Sync
+                                    </span>
+                                  ) : null}
                                 </>
                               ) : (
                                 canManage ? (
@@ -1639,9 +1659,16 @@ function ReportEntryModal({ mode, item, outbreakId, selectedDate, dynamicFields,
   const [error, setError] = useState<string | null>(null);
 
   const facility = mode === 'EDIT' ? item.facility : item;
+  const isPublishedEdit = mode === 'EDIT' && Boolean(item?.published || item?.status === 'PUBLISHED' || item?.isLocked);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isPublishedEdit) {
+      const confirmed = window.confirm(
+        "Warning: This report is already PUBLISHED and frozen. Updating it will modify published surveillance figures. Proceed with update?"
+      );
+      if (!confirmed) return;
+    }
     setSaving(true);
     setError(null);
 
@@ -1688,6 +1715,12 @@ function ReportEntryModal({ mode, item, outbreakId, selectedDate, dynamicFields,
             <h3 className="text-3xl font-black text-slate-900 tracking-tighter">
               {mode === 'EDIT' ? 'Modify Snapshot' : 'Field Entry'}
             </h3>
+            {isPublishedEdit && (
+              <p className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold">
+                <AlertCircle className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                Warning: Published &amp; frozen data — changes will alter published figures.
+              </p>
+            )}
             <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mt-2 flex items-center gap-2">
               <Building2 className="w-3 h-3 text-indigo-500" />
               {facility.facilityName}

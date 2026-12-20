@@ -224,27 +224,27 @@ export default function OutbreakMap({
   const bdDateStr = useMemo(() => {
     try {
       const now = getBdTime();
-      return now.toLocaleDateString('en-GB', {
+      return now.toLocaleDateString(i18n.language === 'bn' ? 'bn-BD' : 'en-GB', {
         day: 'numeric',
-        month: 'short',
+        month: i18n.language === 'bn' ? 'long' : 'short',
         year: 'numeric',
       });
     } catch {
-      return '18 Nov 2026';
+      return i18n.language === 'bn' ? '২০ ডিসেম্বর ২০২৬' : '20 Dec 2026';
     }
-  }, []);
+  }, [i18n.language]);
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden text-slate-800">
-      {/* 1. Surveillance Geo-Intel Header & Metric Filter Tabs (Image 2 pattern) */}
+    <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden text-slate-800">
+      {/* 1. Surveillance Geo-Intel Header & Metric Filter Tabs */}
       <div className="px-6 py-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-0.5">
-            {i18n.language === 'bn' ? 'ভৌগোলিক নজরদারি' : 'Surveillance geo-intel'}
-          </span>
-          <h3 className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+          <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
             {i18n.language === 'bn' ? 'প্রাদুর্ভাব মানচিত্র — আক্রান্ত এলাকা' : 'Outbreak map — affected areas'}
           </h3>
+          <p className="text-xs font-medium text-slate-500 mt-0.5">
+            {i18n.language === 'bn' ? 'ভৌগোলিক নজরদারি' : 'Surveillance geo-intel'}
+          </p>
         </div>
 
         {/* Metric Mode Filter Tabs (Pills with colored dots matching Image 2) */}
@@ -252,11 +252,10 @@ export default function OutbreakMap({
           <button
             type="button"
             onClick={() => setMetricMode('confirmed')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-              metricMode === 'confirmed'
-                ? 'bg-blue-50 border-2 border-blue-600 text-blue-900 shadow-sm font-bold'
-                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-            }`}
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${metricMode === 'confirmed'
+              ? 'bg-blue-50 border-2 border-blue-600 text-blue-900 shadow-sm font-bold'
+              : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              }`}
           >
             <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
             {i18n.language === 'bn' ? 'নিশ্চিত কেস' : 'Confirmed cases'}
@@ -265,11 +264,10 @@ export default function OutbreakMap({
           <button
             type="button"
             onClick={() => setMetricMode('suspected')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-              metricMode === 'suspected'
-                ? 'bg-amber-50 border-2 border-amber-600 text-amber-900 shadow-sm font-bold'
-                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-            }`}
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${metricMode === 'suspected'
+              ? 'bg-amber-50 border-2 border-amber-600 text-amber-900 shadow-sm font-bold'
+              : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              }`}
           >
             <span className="w-2.5 h-2.5 rounded-full bg-amber-600" />
             {i18n.language === 'bn' ? 'সন্দেহভাজন কেস' : 'Suspected cases'}
@@ -278,11 +276,10 @@ export default function OutbreakMap({
           <button
             type="button"
             onClick={() => setMetricMode('hospitalized')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-              metricMode === 'hospitalized'
-                ? 'bg-emerald-50 border-2 border-emerald-600 text-emerald-900 shadow-sm font-bold'
-                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-            }`}
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${metricMode === 'hospitalized'
+              ? 'bg-emerald-50 border-2 border-emerald-600 text-emerald-900 shadow-sm font-bold'
+              : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              }`}
           >
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
             {i18n.language === 'bn' ? 'ভর্তি' : 'Hospitalised'}
@@ -291,27 +288,13 @@ export default function OutbreakMap({
           <button
             type="button"
             onClick={() => setMetricMode('deaths')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-              metricMode === 'deaths'
-                ? 'bg-rose-50 border-2 border-rose-600 text-rose-900 shadow-sm font-bold'
-                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-            }`}
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${metricMode === 'deaths'
+              ? 'bg-rose-50 border-2 border-rose-600 text-rose-900 shadow-sm font-bold'
+              : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              }`}
           >
             <span className="w-2.5 h-2.5 rounded-full bg-rose-600" />
             {i18n.language === 'bn' ? 'মৃত্যু' : 'Deaths'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMetricMode('attackRate')}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-              metricMode === 'attackRate'
-                ? 'bg-indigo-50 border-2 border-indigo-600 text-indigo-900 shadow-sm font-bold'
-                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-            }`}
-          >
-            <span className="w-2.5 h-2.5 rounded-full bg-indigo-600" />
-            {i18n.language === 'bn' ? 'আক্রমণের হার / প্রতি ১ লাখ' : 'Attack Rate / 100k'}
           </button>
         </div>
       </div>
@@ -346,21 +329,21 @@ export default function OutbreakMap({
             <div className="mb-5">
               <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                 <Compass className="w-3.5 h-3.5 text-blue-600" />
-                <span>{i18n.language === 'bn' ? 'সক্রিয় অঞ্চল' : 'Active region'}</span>
+                <span>{i18n.language === 'bn' ? 'সক্রিয় এলাকা' : 'Active region'}</span>
               </div>
               <h4 className="text-2xl font-black text-slate-900 tracking-tight">
                 {selectedDistrict
                   ? (i18n.language === 'bn' ? `${selectedDistrict} জেলা` : `${selectedDistrict} District`)
                   : activeDivision
-                  ? (i18n.language === 'bn' ? `${activeDivision} বিভাগ` : `${activeDivision} Division`)
-                  : (i18n.language === 'bn' ? 'জাতীয় সারাংশ' : 'National summary')}
+                    ? (i18n.language === 'bn' ? `${activeDivision} বিভাগ` : `${activeDivision} Division`)
+                    : (i18n.language === 'bn' ? 'জাতীয়' : 'National summary')}
               </h4>
               <p className="text-xs text-slate-500 mt-0.5">
                 {selectedDistrict
                   ? `${activeDivision || (i18n.language === 'bn' ? 'বিভাগ' : 'Division')} · ${bdDateStr}`
                   : activeDivision
-                  ? (i18n.language === 'bn' ? `রিপোর্টিং জেলাসমূহ · ${bdDateStr}` : `Reporting districts · ${bdDateStr}`)
-                  : (i18n.language === 'bn' ? `সকল বিভাগ · ${bdDateStr}` : `All divisions · ${bdDateStr}`)}
+                    ? (i18n.language === 'bn' ? `রিপোর্টিং জেলাসমূহ · ${bdDateStr}` : `Reporting districts · ${bdDateStr}`)
+                    : (i18n.language === 'bn' ? `সকল বিভাগ · ${bdDateStr}` : `All divisions · ${bdDateStr}`)}
               </p>
             </div>
 
@@ -428,7 +411,7 @@ export default function OutbreakMap({
               <span>👆</span>
               <span>
                 {selectedDistrict || activeDivision
-                  ? (i18n.language === 'bn' ? 'জাতীয় সারাংশে ফিরতে পেছনে বা বাংলাদেশে ক্লিক করুন' : 'Click Back or Bangladesh to return to national summary')
+                  ? (i18n.language === 'bn' ? 'বাংলাদেশে ক্লিক করুন' : 'Click Back or Bangladesh to return to national summary')
                   : (i18n.language === 'bn' ? 'এই প্যানেল ফিল্টার করতে মানচিত্রে কোনো বিভাগে ক্লিক করুন' : 'Click a division on the map to filter this panel')}
               </span>
             </div>
@@ -438,8 +421,8 @@ export default function OutbreakMap({
               <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-3">
                 <TrendingUp className="w-3.5 h-3.5 text-rose-600" />
                 <span>
-                  {i18n.language === 'bn' 
-                    ? `উচ্চ ঝুঁকিপূর্ণ ${activeDivision ? 'জেলাসমূহ' : 'বিভাগসমূহ'}` 
+                  {i18n.language === 'bn'
+                    ? `উচ্চ ঝুঁকিপূর্ণ ${activeDivision ? 'জেলাসমূহ' : 'বিভাগসমূহ'}`
                     : `High-burden ${activeDivision ? 'districts' : 'divisions'}`}
                 </span>
               </div>
@@ -486,7 +469,7 @@ export default function OutbreakMap({
 
           {/* Provenance & Timestamp Footer (Image 2 pattern) */}
           <div className="pt-6 mt-6 border-t border-slate-200/70 text-[11px] text-slate-400 font-medium text-center">
-            {i18n.language === 'bn' ? 'উৎস: সিভিল সার্জন কার্যালয় · হালনাগাদ ০৭:০০ BST' : 'Source: Civil Surgeon Office · Updated 07:00 BST'}
+            {i18n.language === 'bn' ? 'উৎস: সিভিল সার্জন কার্যালয় এবং জাতীয় সার্ভিল্যান্স সিস্টেম' : 'Source: Civil Surgeon Office and National Surveillance System'}
           </div>
         </div>
       </div>

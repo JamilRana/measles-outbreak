@@ -164,6 +164,7 @@ export default function UnifiedReportForm({
   const { t, i18n } = useTranslation();
   const { data: session } = useSession();
   const [mode, setMode] = useState<'CREATE' | 'EDIT' | 'VIEW'>(initialMode || 'VIEW');
+  const [isPublishedReport, setIsPublishedReport] = useState(false);
   const [windowInfo, setWindowInfo] = useState<{ open: boolean; type: string | null; details: any } | null>(null);
 
   useEffect(() => {
@@ -255,13 +256,15 @@ export default function UnifiedReportForm({
         // Logic cutover to new platform gatekeeper
         let newMode: 'CREATE' | 'EDIT' | 'VIEW' = 'VIEW';
         const isAdminOrEditor = session?.user?.role === 'ADMIN' || session?.user?.role === 'EDITOR';
+        const isFrozen = Boolean(existing && (existing.isLocked || existing.status === 'PUBLISHED'));
+        setIsPublishedReport(isFrozen);
 
         if (isAdminOrEditor) {
           newMode = existing ? 'EDIT' : 'CREATE';
         } else if (!windowStatus.open) {
           newMode = 'VIEW';
         } else if (existing) {
-          newMode = existing.isLocked ? 'VIEW' : 'EDIT';
+          newMode = isFrozen ? 'VIEW' : 'EDIT';
         } else {
           newMode = 'CREATE';
         }
@@ -401,6 +404,12 @@ export default function UnifiedReportForm({
   };
 
   const handleFinalSubmit = async () => {
+    if (mode === 'EDIT' && isPublishedReport) {
+      const confirmed = window.confirm(
+        "Warning: This report is already PUBLISHED and frozen. Updating it will modify published surveillance figures. Are you sure you want to proceed?"
+      );
+      if (!confirmed) return;
+    }
     setIsSubmitting(true);
     setError(null);
     try {

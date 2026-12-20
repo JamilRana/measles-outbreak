@@ -81,6 +81,7 @@ model Outbreak {
   id                    String             @id @default(cuid())
   diseaseId             String
   name                  String
+  nameBn                String?
   status                OutbreakStatus     @default(DRAFT)
   startDate             DateTime
   endDate               DateTime?

@@ -135,7 +135,7 @@ export async function GET(req: Request) {
       }
     }
 
-    const [reports, totalCount] = await Promise.all([
+    const [reports, manualCount, migratedDistricts] = await Promise.all([
       prisma.report.findMany({
         where,
         include: {
@@ -153,10 +153,13 @@ export async function GET(req: Request) {
         skip: (page - 1) * limit,
         take: limit
       }),
-      prisma.report.count({ where })
+      prisma.report.count({ where }),
+      effectiveOutbreakId
+        ? prisma.migratedDistrict.findMany({ where: { isActive: true } })
+        : Promise.resolve([])
     ]);
 
-    // Format for frontend (preserving keys)
+    // Format manual reports (preserving keys)
     const formatted = reports.map(r => {
       const facilityUserEmail = r.facility.users?.[0]?.email || null;
       const resolvedEmail = (r.user && r.user.role === 'USER')
@@ -181,8 +184,140 @@ export async function GET(req: Request) {
       };
     });
 
+    // Include ExternalDailyReport records for the 13 migrated districts
+    let externalFormatted: any[] = [];
+    if (effectiveOutbreakId && migratedDistricts.length > 0) {
+      const migratedNames = Array.from(new Set(migratedDistricts.map(m => m.district)));
+      const apiFacilities = await prisma.facility.findMany({
+        where: {
+          reportingSource: "INDIVIDUAL_API",
+          district: { in: migratedNames }
+        },
+        select: {
+          id: true,
+          facilityName: true,
+          facilityCode: true,
+          division: true,
+          district: true,
+          email: true
+        }
+      });
+
+      const primaryFacilityByDistrict = new Map<string, typeof apiFacilities[number]>();
+      for (const f of apiFacilities) {
+        const existing = primaryFacilityByDistrict.get(f.district);
+        if (!existing || f.facilityName.toLowerCase().includes("civil surgeon")) {
+          primaryFacilityByDistrict.set(f.district, f);
+        }
+      }
+
+      const cutoverByDistrict = new Map<string, Date>();
+      for (const m of migratedDistricts) {
+        const prev = cutoverByDistrict.get(m.district);
+        if (!prev || m.cutoverDate < prev) cutoverByDistrict.set(m.district, m.cutoverDate);
+      }
+
+      const extWhere: any = {
+        outbreakId: effectiveOutbreakId,
+        district: { in: migratedNames }
+      };
+      if (divisions && divisions.length > 0) extWhere.division = { in: divisions };
+      if (districts && districts.length > 0) {
+        extWhere.district = { in: districts.filter(d => migratedNames.includes(d)) };
+      }
+      if (facilityId) {
+        const matchedFac = apiFacilities.find(f => f.id === facilityId);
+        if (matchedFac) {
+          extWhere.district = matchedFac.district;
+        } else {
+          extWhere.district = "__NO_MATCH__";
+        }
+      }
+      if (metric === 'suspectedDeath') {
+        extWhere.suspectedDeath24h = { gt: 0 };
+      } else if (metric === 'confirmedDeath') {
+        extWhere.confirmedDeath24h = { gt: 0 };
+      }
+      if (specificDate) {
+        const d = new Date(specificDate);
+        const nextD = new Date(d.getTime() + 86400000);
+        extWhere.reportDate = { gte: d, lt: nextD };
+      } else if (from || adjustedTo) {
+        extWhere.reportDate = {};
+        if (from) extWhere.reportDate.gte = new Date(from);
+        if (adjustedTo) {
+          extWhere.reportDate.lte = new Date(new Date(adjustedTo).getTime() + 86400000 - 1);
+        }
+      }
+
+      const extRows = await prisma.externalDailyReport.findMany({
+        where: extWhere,
+        orderBy: { reportDate: 'desc' }
+      });
+
+      const qLower = q?.trim().toLowerCase() || "";
+      externalFormatted = extRows
+        .filter(e => {
+          const cutover = cutoverByDistrict.get(e.district);
+          if (cutover && e.reportDate < cutover) return false;
+          if (qLower) {
+            const fac = primaryFacilityByDistrict.get(e.district);
+            const matchDistrict = e.district.toLowerCase().includes(qLower);
+            const matchFac = fac?.facilityName.toLowerCase().includes(qLower) || fac?.facilityCode.toLowerCase().includes(qLower);
+            if (!matchDistrict && !matchFac) return false;
+          }
+          return true;
+        })
+        .map(e => {
+          const fac = primaryFacilityByDistrict.get(e.district);
+          const facilityObj = fac
+            ? { ...fac, email: fac.email || "Individual API Sync" }
+            : {
+                id: `ext-${e.district}`,
+                facilityName: `${e.district} (Individual API)`,
+                facilityCode: `API-${e.district.slice(0, 4).toUpperCase()}`,
+                division: e.division,
+                district: e.district,
+                email: "Individual API Sync"
+              };
+
+          const snapshot = {
+            suspected24h: e.suspected24h,
+            confirmed24h: e.confirmed24h,
+            admitted24h: e.admitted24h,
+            discharged24h: e.discharged24h,
+            suspectedDeath24h: e.suspectedDeath24h,
+            confirmedDeath24h: e.confirmedDeath24h
+          };
+
+          return {
+            id: `ext-${e.id}`,
+            isExternal: true,
+            outbreakId: e.outbreakId,
+            facilityId: facilityObj.id,
+            periodStart: e.reportDate,
+            reportingDate: e.reportDate,
+            status: ReportStatus.PUBLISHED,
+            published: true,
+            dataSnapshot: snapshot,
+            facility: facilityObj,
+            user: {
+              name: "Individual API Sync",
+              email: "Individual API Sync",
+              role: "API"
+            },
+            ...snapshot
+          };
+        });
+    }
+
+    const mergedReports = [...formatted, ...externalFormatted].sort(
+      (a, b) => new Date(b.reportingDate).getTime() - new Date(a.reportingDate).getTime()
+    );
+    const totalCount = manualCount + externalFormatted.length;
+
     return NextResponse.json({
-      reports: formatted,
+      reports: mergedReports,
       pagination: { total: totalCount, page, limit, totalPages: Math.ceil(totalCount / limit) },
       temporal: {
         dataDate: adjustedTo || specificDate || todayStr,

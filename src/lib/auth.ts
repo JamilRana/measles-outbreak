@@ -182,6 +182,7 @@ async function loginHrmUser(email: string, password: string | null) {
         upazila: hrmData.upazila,
         phone: hrmData.phone,
         email: hrmData.email,
+        isActive: true,
       },
     });
   } else if (existingUser && existingUser.facilityId) {
@@ -198,6 +199,7 @@ async function loginHrmUser(email: string, password: string | null) {
         upazila: hrmData.upazila,
         phone: hrmData.phone,
         email: hrmData.email,
+        isActive: true,
       },
     });
   } else {
@@ -212,6 +214,7 @@ async function loginHrmUser(email: string, password: string | null) {
         upazila: hrmData.upazila,
         phone: hrmData.phone,
         email: hrmData.email,
+        isActive: true,
       },
     });
   }
@@ -222,6 +225,7 @@ async function loginHrmUser(email: string, password: string | null) {
       name: hrmData.name,
       role: "USER",
       facilityId: facility.id,
+      isActive: true,
     },
     create: {
       email: hrmData.email,
@@ -229,6 +233,7 @@ async function loginHrmUser(email: string, password: string | null) {
       nameNormalized: hrmData.facilityName.toLowerCase().replace(/[^a-z0-9]/g, "_"),
       facilityId: facility.id,
       role: "USER",
+      isActive: true,
     },
   });
 

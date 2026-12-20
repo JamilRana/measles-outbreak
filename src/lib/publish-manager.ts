@@ -24,7 +24,8 @@ export async function autoPublishReports(outbreakId: string) {
     },
     data: {
       status: ReportStatus.PUBLISHED,
-      publishedAt: now
+      publishedAt: now,
+      isLocked: true
     }
   });
 
@@ -43,7 +44,8 @@ export async function autoPublishReports(outbreakId: string) {
       },
       data: {
         status: ReportStatus.PUBLISHED,
-        publishedAt: now
+        publishedAt: now,
+        isLocked: true
       }
     });
   }

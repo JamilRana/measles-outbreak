@@ -196,8 +196,8 @@ export async function POST(request: Request) {
     });
 
     if (existingModern) {
-      if (existingModern.isLocked) {
-        return NextResponse.json({ error: "Report is locked", mode: "VIEW" }, { status: 403 });
+      if (existingModern.isLocked || existingModern.status === "PUBLISHED") {
+        return NextResponse.json({ error: "Published report is frozen and cannot be modified", mode: "VIEW" }, { status: 403 });
       }
       return NextResponse.json({ 
         error: "Report already exists",
@@ -301,8 +301,8 @@ export async function PUT(request: Request) {
     const session = await getServerSession(authOptions);
     const isAdmin = session?.user?.role === "ADMIN" || session?.user?.role === "EDITOR";
 
-    if (existing.isLocked && !isAdmin) {
-      return NextResponse.json({ error: "Report is locked and cannot be edited", mode: "VIEW" }, { status: 403 });
+    if ((existing.isLocked || existing.status === "PUBLISHED") && !isAdmin) {
+      return NextResponse.json({ error: "Published report is frozen and cannot be edited", mode: "VIEW" }, { status: 403 });
     }
 
     const now = getBdTime();

@@ -72,8 +72,9 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       return NextResponse.json({ error: "Forbidden: Cannot edit others' reports" }, { status: 403 });
     }
 
-    if (existing.isLocked && session.user.role !== "ADMIN") {
-      return NextResponse.json({ error: "Report is locked" }, { status: 403 });
+    const isAdminOrEditor = session.user.role === "ADMIN" || session.user.role === "EDITOR";
+    if ((existing.status === ReportStatus.PUBLISHED || existing.isLocked) && !isAdminOrEditor) {
+      return NextResponse.json({ error: "Published report is frozen and cannot be modified" }, { status: 403 });
     }
 
     const report = await prisma.$transaction(async (tx) => {

@@ -13,13 +13,13 @@ i18n
       bn: { translation: bnTranslation },
       en: { translation: enTranslation },
     },
+    supportedLngs: ['bn', 'en'],
     fallbackLng: 'bn',
-    lng: 'bn',
     interpolation: {
       escapeValue: false,
     },
     detection: {
-      order: ['localStorage', 'navigator'],
+      order: ['localStorage'],
       caches: ['localStorage'],
     },
   });

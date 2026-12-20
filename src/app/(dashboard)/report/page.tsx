@@ -7,8 +7,6 @@ import { getBdDateString, getBdTime } from '@/lib/timezone';
 import UnifiedReportForm from '@/components/UnifiedReportForm';
 import DeadlineCard from '@/components/reporting/DeadlineCard';
 import LocationSelector from '@/components/reporting/LocationSelector';
-import SimpleHeader from '@/components/SimpleHeader';
-import Footer from '@/components/Footer';
 import OutbreakSelector from '@/components/OutbreakSelector';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 import { hasPermission } from '@/lib/rbac';
@@ -127,9 +125,8 @@ export default function AuthenticatedReportPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50/30 flex flex-col">
-      <main className="flex-1 max-w-4xl mx-auto w-full px-4 pb-20 pt-10">
-        <div className="space-y-6">
+    <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-6 pb-20">
+      <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-white border border-slate-100 rounded-xl p-4 shadow-sm">
               <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 block">
@@ -183,8 +180,6 @@ export default function AuthenticatedReportPage() {
             </div>
           )}
         </div>
-      </main>
-      <Footer />
     </div>
   );
 }
