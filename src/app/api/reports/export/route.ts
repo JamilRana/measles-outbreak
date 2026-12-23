@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { getBdTime, getBdDateString } from "@/lib/timezone";
 import { translateLocationName } from "@/lib/location-i18n";
+import { autoPublishReports } from "@/lib/publish-manager";
 import writeXlsxFile, { type SheetData } from "write-excel-file/node";
 
 function escapeCsvField(val: any): string {
@@ -98,6 +99,9 @@ export async function GET(req: NextRequest) {
 
     const isSummaryMode = groupBy === "division" || groupBy === "district" || groupBy === "facility";
     const targetDateStr = endDateParam || todayStr;
+
+    // Auto-publish reports if past publishTime so export matches dashboard totals
+    await autoPublishReports(outbreakId);
 
     // Build Query Filters
     const whereClause: Prisma.ReportWhereInput = {

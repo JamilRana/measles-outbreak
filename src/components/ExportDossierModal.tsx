@@ -45,7 +45,7 @@ export default function ExportDossierModal({
   const [endDate, setEndDate] = useState<string>("");
   const [division, setDivision] = useState<string>(defaultDivision || "");
   const [district, setDistrict] = useState<string>(defaultDistrict || "");
-  const [status, setStatus] = useState<"PUBLISHED" | "ALL">("PUBLISHED");
+  const [status, setStatus] = useState<"PUBLISHED" | "ALL">("ALL");
   const [downloading, setDownloading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
