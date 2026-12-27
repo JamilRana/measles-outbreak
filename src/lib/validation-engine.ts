@@ -374,17 +374,7 @@ export function validateEpidemiologicalData(
   const serumSent = parseFloat(values["serumSent24h"] || "0") || 0;
   const serumTested = parseFloat(values["serumTested24h"] || values["serumTested"] || "0") || 0;
 
-  // 1. Confirmed cannot exceed Suspected
-  if (confirmed > suspected) {
-    errors.push({
-      fieldKey: "confirmed24h",
-      rule: { type: "lte", compareToField: "suspected24h" },
-      message: `Confirmed cases (${confirmed}) cannot exceed suspected cases (${suspected}).`,
-      severity: "error",
-    });
-  }
-
-  // 2. Lab Specimen Check
+  // 1. Lab Specimen Check
   if (serumTested > 0 && serumSent > 0 && serumTested > serumSent) {
     warnings.push({
       fieldKey: "serumSent24h",

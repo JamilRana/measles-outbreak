@@ -707,7 +707,7 @@ function EditPanel({ field, onChange, onSave, saving, allFields }: {
 const TEMPLATES: Record<string, { label: string; fields: Partial<FormField>[] }> = {
   measles: { label: "Standard Measles Module", fields: [
     { label: "Suspected cases (24h)", fieldKey: "suspected24h", fieldType: "NUMBER", section: "cases", isRequired: true, isCoreField: true, validationRules: [{ type: "min", value: 0 }, { type: "integer" }] },
-    { label: "Confirmed cases (24h)", fieldKey: "confirmed24h", fieldType: "NUMBER", section: "cases", isRequired: true, isCoreField: true, validationRules: [{ type: "min", value: 0 }, { type: "integer" }, { type: "lte", compareToField: "suspected24h", message: "Confirmed cannot exceed suspected" }] },
+    { label: "Confirmed cases (24h)", fieldKey: "confirmed24h", fieldType: "NUMBER", section: "cases", isRequired: true, isCoreField: true, validationRules: [{ type: "min", value: 0 }, { type: "integer" }] },
     { label: "Suspected deaths (24h)", fieldKey: "suspectedDeath24h", fieldType: "NUMBER", section: "mortality", isRequired: true, isCoreField: true, validationRules: [{ type: "min", value: 0 }, { type: "integer" }] },
     { label: "Confirmed deaths (24h)", fieldKey: "confirmedDeath24h", fieldType: "NUMBER", section: "mortality", isRequired: true, isCoreField: true, validationRules: [{ type: "min", value: 0 }, { type: "integer" }] },
     { label: "Admitted (24h)", fieldKey: "admitted24h", fieldType: "NUMBER", section: "hospitalization", isRequired: true, isCoreField: true, validationRules: [{ type: "min", value: 0 }, { type: "integer" }] },
